@@ -251,6 +251,41 @@ namespace Overdrive
         return GetCurrentBooster().energyLoad + GetCurrentFcs().energyLoad;
     }
 
+    CombinedMechSpecs InternalSystem::ComputeCombinedSpecs(const FrameSystem& frames) const
+    {
+        const auto& bst = GetCurrentBooster();
+        const auto& gen = GetCurrentGenerator();
+
+        CombinedMechSpecs specs;
+        specs.totalAp     = frames.GetTotalAp();
+        specs.totalMaxAcs = frames.GetTotalMaxAcs();
+        specs.totalWeight = frames.GetTotalWeight() + GetTotalInternalWeight();
+
+        // Weight multiplier normalized around standard ~3800kg assembly
+        float weightRatio = specs.totalWeight / 3800.0f;
+        float mobilityScale = std::clamp(1.28f - 0.28f * weightRatio, 0.78f, 1.18f);
+
+        // Combine Frame speed/QB multipliers, Booster thrust, and total weight mobility scale
+        specs.normalSpeed = frames.GetNormalSpeed();
+        specs.boostSpeed  = bst.thrustSpeed * frames.GetSpeedModProduct() * mobilityScale;
+        specs.qbSpeed     = bst.qbThrust * frames.GetQbModProduct() * mobilityScale;
+        specs.abSpeed     = frames.GetAbSpeed() * mobilityScale;
+        specs.jumpForce   = bst.upwardThrust * frames.GetSlot(FrameSlot::Legs).data.jumpMod;
+        specs.qbEnergyCost = bst.qbEnergyCost;
+
+        // Energy capacity (Generator + Head/Core capacity bonuses) and AC6-style EN Supply Efficiency
+        specs.maxEnergy     = gen.energyCapacity + frames.GetTotalEnergyCapacity();
+        specs.totalEnLoad   = frames.GetTotalEnergyLoad() + GetTotalInternalEnergyLoad();
+        specs.enSurplus     = specs.maxEnergy - specs.totalEnLoad;
+        specs.enSupplyScale = std::clamp(0.65f + (specs.enSurplus / 1000.0f) * 0.45f, 0.55f, 1.35f);
+
+        specs.rechargeRate    = gen.rechargeRate * specs.enSupplyScale;
+        specs.rechargeRateAir = gen.rechargeRateAir * specs.enSupplyScale;
+        specs.recoveryDelay   = gen.recoveryDelay;
+
+        return specs;
+    }
+
     void InternalSystem::ApplyToMechAndFcs(
         MechController& mech,
         TargetLockSystem& targetLock,
@@ -261,38 +296,26 @@ namespace Overdrive
         const auto& fcs = GetCurrentFcs();
         const auto& gen = GetCurrentGenerator();
 
-        // 1. Frame baseline properties
-        float totalAp = frames.GetTotalAp();
-        float totalWeight = frames.GetTotalWeight() + GetTotalInternalWeight();
-        
-        // Weight multiplier on acceleration (heavy mechs have slightly reduced mobility)
-        float weightRatio = totalWeight / 8500.0f; // Normalized around 8500kg
-        float mobilityScale = std::clamp(1.20f - 0.20f * weightRatio, 0.75f, 1.25f);
+        CombinedMechSpecs specs = ComputeCombinedSpecs(frames);
 
-        // Combined cruise and QB speeds
-        float finalBoostSpeed = bst.thrustSpeed * mobilityScale;
-        float finalQbSpeed    = bst.qbThrust * mobilityScale;
-        float finalAbSpeed    = frames.GetAbSpeed() * mobilityScale;
-        float finalJumpForce  = bst.upwardThrust * frames.GetSlot(FrameSlot::Legs).data.jumpMod;
-        float finalMaxEnergy  = gen.energyCapacity + frames.GetSlot(FrameSlot::Core).data.energyCapacity;
-
-        // Apply frame and mobility specs to mech
+        // Apply frame, ACS, and combined mobility specs to mech
         mech.SetFrameSpecs(
-            totalAp,
-            finalMaxEnergy,
-            frames.GetNormalSpeed(),
-            finalBoostSpeed,
-            finalAbSpeed,
-            finalQbSpeed,
-            finalJumpForce
+            specs.totalAp,
+            specs.maxEnergy,
+            specs.normalSpeed,
+            specs.boostSpeed,
+            specs.abSpeed,
+            specs.qbSpeed,
+            specs.jumpForce,
+            specs.totalMaxAcs
         );
 
-        // Apply internal generator / booster tuning to mech
+        // Apply internal generator (with EN supply efficiency scaling) & booster tuning to mech
         mech.SetInternalSpecs(
-            bst.qbEnergyCost,
-            gen.rechargeRate,
-            gen.rechargeRateAir,
-            gen.recoveryDelay
+            specs.qbEnergyCost,
+            specs.rechargeRate,
+            specs.rechargeRateAir,
+            specs.recoveryDelay
         );
 
         // Apply FCS assist modifiers and arm tracking rate to TargetLockSystem
@@ -305,8 +328,9 @@ namespace Overdrive
             armTrackingRate
         );
 
-        std::cout << "[INTERNAL SYSTEM] Applied Booster: " << bst.name 
-                  << ", FCS: " << fcs.name 
-                  << ", Generator: " << gen.name << std::endl;
+        std::cout << "[INTERNAL SYSTEM] Applied Booster: " << bst.name
+                  << ", FCS: " << fcs.name
+                  << ", Generator: " << gen.name
+                  << " (EN Supply: x" << specs.enSupplyScale << ", MaxACS: " << specs.totalMaxAcs << ")" << std::endl;
     }
 }

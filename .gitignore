@@ -26,3 +26,20 @@ CMakeUserPresets.json
 *.tmp
 *.dmp
 
+# Secrets & environment variables
+.env
+.env.*
+*.pem
+*.key
+
+# Local user runtime configs (may contain personal IP addresses or local saves)
+network.ini
+loadout.ini
+
+# Blender backup & raw working files (runtime uses exported .glb)
+*.blend1
+*.blend2
+mech_assembly.blend
+assets/models/blender/
+
+

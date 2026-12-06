@@ -24,8 +24,10 @@ namespace Overdrive
             w.category = WeaponCategory::ArmWeapon;
             w.maxAmmo = 30;
             w.fireRate = 0.18f;
-            w.reloadDuration = 2.8f;
-            w.damage = 120.0f;
+            w.reloadDuration = 2.6f;
+            w.damage = 75.0f;
+            w.impact = 44.0f;
+            w.directHitMult = 1.70f;
             w.projectileSpeed = 280.0f;
             w.projectileColor = { 1.0f, 0.55f, 0.15f, 1.0f }; // Kinetic Orange
             w.modelSize = { 0.20f, 0.25f, 1.25f };
@@ -40,9 +42,11 @@ namespace Overdrive
             w.shortName = "LA-BEAM";
             w.category = WeaponCategory::ArmWeapon;
             w.maxAmmo = 30;
-            w.fireRate = 0.18f;
-            w.reloadDuration = 2.5f;
-            w.damage = 110.0f;
+            w.fireRate = 0.17f;
+            w.reloadDuration = 2.4f;
+            w.damage = 74.0f;
+            w.impact = 38.0f;
+            w.directHitMult = 1.55f;
             w.projectileSpeed = 310.0f;
             w.projectileColor = { 0.25f, 0.85f, 1.0f, 1.0f }; // Electric Cyan beam
             w.modelSize = { 0.20f, 0.24f, 1.25f };
@@ -58,8 +62,10 @@ namespace Overdrive
             w.category = WeaponCategory::ArmWeapon;
             w.maxAmmo = 15;
             w.fireRate = 0.38f;
-            w.reloadDuration = 3.2f;
-            w.damage = 250.0f;
+            w.reloadDuration = 3.0f;
+            w.damage = 155.0f;
+            w.impact = 115.0f;
+            w.directHitMult = 1.90f;
             w.projectileSpeed = 230.0f;
             w.projectileColor = { 0.88f, 0.20f, 1.00f, 1.0f }; // Violet Plasma
             w.modelSize = { 0.26f, 0.30f, 1.35f };
@@ -76,7 +82,9 @@ namespace Overdrive
             w.maxAmmo = 40;
             w.fireRate = 0.10f;
             w.reloadDuration = 2.2f;
-            w.damage = 75.0f;
+            w.damage = 42.0f;
+            w.impact = 22.0f;
+            w.directHitMult = 1.55f;
             w.projectileSpeed = 290.0f;
             w.projectileColor = { 1.00f, 0.82f, 0.18f, 1.0f }; // Amber Gold
             w.modelSize = { 0.18f, 0.22f, 1.15f };
@@ -90,10 +98,12 @@ namespace Overdrive
             w.name = "ML-080 VERTI-MISSILE";
             w.shortName = "BK-MISL";
             w.category = WeaponCategory::BackOnlyWeapon; // Dedicated Back Weapon (Direct fire from shoulder)
-            w.maxAmmo = 24; // 4 missiles x 6 salvos
-            w.fireRate = 0.65f;
+            w.maxAmmo = 6; // 6 salvos (x4 missiles = 24 total missiles)
+            w.fireRate = 0.85f;
             w.reloadDuration = 3.5f;
-            w.damage = 160.0f; // per missile (x4 = 640 salvo total)
+            w.damage = 55.0f; // per missile (x4 = 220 salvo total)
+            w.impact = 28.0f; // per missile (x4 = 112 salvo total)
+            w.directHitMult = 1.80f;
             w.projectileSpeed = 210.0f;
             w.projectileColor = { 1.00f, 0.95f, 0.85f, 1.0f }; // White smoke/flame
             w.modelSize = { 0.38f, 0.42f, 0.85f };
@@ -112,8 +122,10 @@ namespace Overdrive
             w.category = WeaponCategory::ArmWeapon;
             w.maxAmmo = 10;
             w.fireRate = 0.90f;
-            w.reloadDuration = 3.8f;
-            w.damage = 520.0f; // Massive single shot explosion
+            w.reloadDuration = 3.6f;
+            w.damage = 340.0f; // Heavy single shot explosion
+            w.impact = 240.0f;
+            w.directHitMult = 2.20f;
             w.projectileSpeed = 165.0f;
             w.projectileColor = { 1.00f, 0.38f, 0.08f, 1.0f }; // Blazing Fire Orange
             w.modelSize = { 0.32f, 0.36f, 1.65f };
@@ -130,9 +142,9 @@ namespace Overdrive
             w.category = WeaponCategory::ArmWeapon;
             w.maxAmmo = 1;
             w.fireRate = 0.85f;
-            w.reloadDuration = 1.6f;
-            w.damage = 680.0f; // Devastating close-range cleave
-            w.impact = 580.0f; // Heavy ACS overload
+            w.reloadDuration = 1.35f;
+            w.damage = 480.0f; // Devastating close-range cleave
+            w.impact = 320.0f; // High ACS overload
             w.directHitMult = 2.50f; // Critical stagger direct hit multiplier
             w.projectileSpeed = 0.0f;
             w.projectileColor = { 0.15f, 0.95f, 0.65f, 1.0f }; // Moonlight Green
@@ -148,10 +160,12 @@ namespace Overdrive
             w.name = "GT-090 VULCAN GATLING";
             w.shortName = "AR-GATL";
             w.category = WeaponCategory::ArmWeapon;
-            w.maxAmmo = 200;
+            w.maxAmmo = 180;
             w.fireRate = 0.05f; // 20 rounds per second
-            w.reloadDuration = 4.0f;
-            w.damage = 45.0f;
+            w.reloadDuration = 4.2f;
+            w.damage = 21.0f;
+            w.impact = 11.0f;
+            w.directHitMult = 1.50f;
             w.projectileSpeed = 320.0f;
             w.projectileColor = { 1.00f, 0.70f, 0.15f, 1.0f }; // Amber-yellow rapid stream
             w.modelSize = { 0.28f, 0.32f, 1.40f };
@@ -165,16 +179,18 @@ namespace Overdrive
             w.name = "SG-020 BREAKER SHOTGUN";
             w.shortName = "AR-SHOT";
             w.category = WeaponCategory::ArmWeapon;
-            w.maxAmmo = 16;
-            w.fireRate = 0.55f;
+            w.maxAmmo = 12;
+            w.fireRate = 0.60f;
             w.reloadDuration = 3.0f;
-            w.damage = 65.0f; // x8 pellets = 520 point-blank
+            w.damage = 34.0f; // x8 pellets = 272 point-blank
+            w.impact = 22.0f; // x8 pellets = 176 point-blank
+            w.directHitMult = 2.05f;
             w.projectileSpeed = 270.0f;
             w.projectileColor = { 1.00f, 0.60f, 0.25f, 1.0f };
             w.modelSize = { 0.22f, 0.28f, 1.10f };
             w.modelColor = { 0.30f, 0.28f, 0.26f, 1.0f };
             w.pelletCount = 8;
-            w.spreadAngle = 0.085f;
+            w.spreadAngle = 0.115f;
             w.recoilKick = 0.38f;
             break;
 
@@ -1076,6 +1092,10 @@ namespace Overdrive
             it->position.z += it->velocity.z * deltaTime;
 
             bool hasHit = false;
+            bool directHitLocal = false;
+            int directHitBotId = -1;
+            int directHitRemoteId = -1;
+            int directHitDummyIdx = -1;
 
             // 1. Proximity check against RemoteMechs (prevents tunneling at high speed)
             if (remoteMechs)
@@ -1094,6 +1114,7 @@ namespace Overdrive
                     if (distSq <= hitThreshold)
                     {
                         hasHit = true;
+                        directHitRemoteId = static_cast<int>(rMech.GetPlayerId());
                         rMech.TakeDamage(it->damage, it->impact, it->directHitMult, audio);
                         if (network)
                         {
@@ -1118,6 +1139,7 @@ namespace Overdrive
                 if (dx * dx + dy * dy + dz * dz <= 2.2f * 2.2f)
                 {
                     hasHit = true;
+                    directHitLocal = true;
                     localMech->TakeDamage(it->damage, it->impact, it->directHitMult, &it->prevPosition, audio);
                     if (audio)
                     {
@@ -1149,6 +1171,7 @@ namespace Overdrive
                             if (bot.IsAlive() && !bot.GetBodyID().IsInvalid() && hitResult.mBodyID == bot.GetBodyID())
                             {
                                 hitEntity = true;
+                                directHitBotId = static_cast<int>(bot.GetBotId());
                                 bot.TakeDamage(it->damage, it->impact, it->directHitMult, audio);
                                 if (audio)
                                 {
@@ -1167,6 +1190,7 @@ namespace Overdrive
                             if (rMech.IsAlive() && !rMech.GetBodyID().IsInvalid() && hitResult.mBodyID == rMech.GetBodyID())
                             {
                                 hitEntity = true;
+                                directHitRemoteId = static_cast<int>(rMech.GetPlayerId());
                                 rMech.TakeDamage(it->damage, it->impact, it->directHitMult, audio);
                                 if (network)
                                 {
@@ -1184,10 +1208,12 @@ namespace Overdrive
                     // (C) Check if hit one of our target dummies
                     if (!hitEntity)
                     {
-                        for (auto& target : targets)
+                        for (size_t ti = 0; ti < targets.size(); ++ti)
                         {
+                            auto& target = targets[ti];
                             if (!target.IsDestroyed() && target.GetBodyID() == hitResult.mBodyID)
                             {
+                                directHitDummyIdx = static_cast<int>(ti);
                                 target.TakeDamage(it->damage, it->impact, it->directHitMult, audio);
                                 if (target.IsDestroyed())
                                 {
@@ -1205,11 +1231,11 @@ namespace Overdrive
                 }
             }
 
-            // 3. Splash damage explosion propagation for Bazooka and Missiles
+            // 3. Splash damage explosion propagation for Bazooka and Missiles (skip direct-hit target to avoid double damage)
             if (hasHit && it->splashRadius > 0.0f)
             {
                 // Splash on local player
-                if (it->ownerType != 0 && localMech && !localMech->IsDestroyed())
+                if (it->ownerType != 0 && !directHitLocal && localMech && !localMech->IsDestroyed())
                 {
                     XMFLOAT3 mPos = localMech->GetPosition();
                     float dx = it->position.x - mPos.x;
@@ -1230,7 +1256,7 @@ namespace Overdrive
                 {
                     for (auto& bot : *aiBots)
                     {
-                        if (!bot.IsAlive()) continue;
+                        if (!bot.IsAlive() || static_cast<int>(bot.GetBotId()) == directHitBotId) continue;
                         XMFLOAT3 bPos = bot.GetPosition();
                         float dx = it->position.x - bPos.x;
                         float dy = it->position.y - (bPos.y + 1.1f);
@@ -1251,7 +1277,7 @@ namespace Overdrive
                 {
                     for (auto& rMech : *remoteMechs)
                     {
-                        if (!rMech.IsAlive()) continue;
+                        if (!rMech.IsAlive() || static_cast<int>(rMech.GetPlayerId()) == directHitRemoteId) continue;
                         XMFLOAT3 rPos = rMech.GetPosition();
                         float dx = it->position.x - rPos.x;
                         float dy = it->position.y - (rPos.y + 1.0f);
@@ -1272,9 +1298,10 @@ namespace Overdrive
                 }
 
                 // Splash on targets
-                for (auto& target : targets)
+                for (size_t ti = 0; ti < targets.size(); ++ti)
                 {
-                    if (target.IsDestroyed()) continue;
+                    auto& target = targets[ti];
+                    if (target.IsDestroyed() || static_cast<int>(ti) == directHitDummyIdx) continue;
                     XMFLOAT3 tPos = target.GetPosition();
                     float dx = it->position.x - tPos.x;
                     float dy = it->position.y - tPos.y;

@@ -76,6 +76,18 @@ namespace Overdrive
         XMFLOAT4 primaryColor = { 0.85f, 0.28f, 0.48f, 1.0f };
         XMFLOAT4 frameColor   = { 0.18f, 0.20f, 0.24f, 1.0f };
         XMFLOAT4 armorColor   = { 0.92f, 0.94f, 0.96f, 1.0f };
+
+        // Modular Thruster Mounts (Part-specific thruster nozzle positions & angles)
+        struct ThrusterMount
+        {
+            XMFLOAT3 offset = { 0.0f, 0.0f, 0.0f };
+            XMFLOAT3 rotation = { 0.0f, 0.0f, 0.0f }; // Pitch, Yaw, Roll in radians
+            float lengthScale = 1.0f;
+            float radiusScale = 1.0f;
+            bool isVernier = false; // Vertical lift vernier (active during jump/lift)
+            bool isBrake   = false; // Front reverse brake vernier (active on AB brake / backward dash)
+        };
+        std::vector<ThrusterMount> thrusters;
     };
 
     struct FrameInstance
@@ -101,8 +113,12 @@ namespace Overdrive
         // Aggregate mech properties calculated from all 4 equipped frame parts
         float GetTotalAp() const;
         float GetTotalWeight() const;
+        float GetTotalEnergyLoad() const;
+        float GetTotalEnergyCapacity() const;
         float GetMaxEnergy() const;
         float GetTotalMaxAcs() const;
+        float GetSpeedModProduct() const;
+        float GetQbModProduct() const;
         float GetNormalSpeed() const;
         float GetBoostSpeed() const;
         float GetAbSpeed() const;

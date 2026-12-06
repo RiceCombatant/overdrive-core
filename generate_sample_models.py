@@ -19,10 +19,16 @@ def create_glb(meshes_data, output_path):
     materials = []
 
     for m_idx, m in enumerate(meshes_data):
-        verts = m['vertices']
-        norms = m['normals']
+        # glTF 2.0 standard requires forward to be -Z.
+        # Flipping Z so muzzle (+Z in modeling coordinates) becomes forward (-Z in glTF),
+        # which correctly maps to +Z forward in DirectX 11 via ModelLoader.
+        verts = [(v[0], v[1], -v[2]) for v in m['vertices']]
+        norms = [(n[0], n[1], -n[2]) for n in m['normals']]
         cols = m['colors']
-        inds = m['indices']
+        orig_inds = m['indices']
+        inds = []
+        for i in range(0, len(orig_inds), 3):
+            inds.extend([orig_inds[i], orig_inds[i+2], orig_inds[i+1]])
         mat_col = m.get('material_color', (0.8, 0.85, 0.9, 1.0))
 
         # Material
@@ -172,14 +178,20 @@ def create_glb(meshes_data, output_path):
     json_chunk_header = struct.pack('<I4s', len(json_bytes), b'JSON')
     bin_chunk_header = struct.pack('<I4s', len(bin_data), b'BIN\0')
 
-    os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    with open(output_path, 'wb') as f:
-        f.write(header)
-        f.write(json_chunk_header)
-        f.write(json_bytes)
-        f.write(bin_chunk_header)
-        f.write(bin_data)
-    print(f"[EXPORT] Created GLB: {output_path} ({total_len} bytes)")
+    targets = [output_path]
+    build_path = output_path.replace("assets\\models", "build\\assets\\models").replace("assets/models", "build/assets/models")
+    if build_path != output_path:
+        targets.append(build_path)
+
+    for p in targets:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, 'wb') as f:
+            f.write(header)
+            f.write(json_chunk_header)
+            f.write(json_bytes)
+            f.write(bin_chunk_header)
+            f.write(bin_data)
+        print(f"[EXPORT] Created GLB: {p} ({total_len} bytes)")
 
 def add_box(verts, norms, cols, inds, cx, cy, cz, sx, sy, sz, color):
     base_idx = len(verts)

@@ -70,6 +70,26 @@ namespace Overdrive
         float recoveryDelay = 0.40f;     // Seconds delay before EN begins to recharge
     };
 
+    struct CombinedMechSpecs
+    {
+        float totalAp         = 2500.0f;
+        float totalMaxAcs     = 1000.0f;
+        float totalWeight     = 3800.0f;
+        float totalEnLoad     = 1000.0f;
+        float maxEnergy       = 1500.0f;
+        float enSurplus       = 500.0f;
+        float enSupplyScale   = 1.0f;
+        float normalSpeed     = 12.0f;
+        float boostSpeed      = 32.0f;
+        float abSpeed         = 65.0f;
+        float qbSpeed         = 70.0f;
+        float jumpForce       = 24.0f;
+        float qbEnergyCost    = 210.0f;
+        float rechargeRate    = 480.0f;
+        float rechargeRateAir = 130.0f;
+        float recoveryDelay   = 0.40f;
+    };
+
     class InternalSystem
     {
     public:
@@ -92,6 +112,9 @@ namespace Overdrive
         // Total Internal Specs
         float GetTotalInternalWeight() const;
         float GetTotalInternalEnergyLoad() const;
+
+        // Compute final combined specs across FrameSystem + InternalSystem
+        CombinedMechSpecs ComputeCombinedSpecs(const FrameSystem& frames) const;
 
         // Apply internal tuning to MechController and TargetLockSystem
         void ApplyToMechAndFcs(

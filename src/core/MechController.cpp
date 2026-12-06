@@ -127,9 +127,9 @@ namespace Overdrive
     {
         float abPitch = m_isAssaultBoost ? 0.35f : 0.0f;
         XMMATRIX rot = XMMatrixRotationRollPitchYaw(m_pitch * 0.3f + abPitch, m_yaw, m_roll);
-        // Arm articulation: tilt muzzle up/down around arm socket (y=1.0, z=0.40)
+        // Arm articulation: tilt muzzle up/down around arm hand socket (y=1.34, x=±0.80, z=0.25)
         XMMATRIX armPitchRot = XMMatrixRotationX(-m_aimPitch);
-        XMVECTOR socketPos = XMVectorSet(-0.95f, 1.0f, 0.40f - m_recoilLeft, 0.0f);
+        XMVECTOR socketPos = XMVectorSet(-0.80f, 1.34f, 0.25f - m_recoilLeft, 0.0f);
         XMVECTOR muzzleOffset = XMVectorSet(0.0f, 0.0f, 0.95f, 0.0f);
         XMVECTOR armPos = XMVector3TransformCoord(muzzleOffset, armPitchRot) + socketPos;
 
@@ -145,9 +145,9 @@ namespace Overdrive
     {
         float abPitch = m_isAssaultBoost ? 0.35f : 0.0f;
         XMMATRIX rot = XMMatrixRotationRollPitchYaw(m_pitch * 0.3f + abPitch, m_yaw, m_roll);
-        // Arm articulation: tilt muzzle up/down around arm socket (y=1.0, z=0.40)
+        // Arm articulation: tilt muzzle up/down around arm hand socket (y=1.34, x=±0.80, z=0.25)
         XMMATRIX armPitchRot = XMMatrixRotationX(-m_aimPitch);
-        XMVECTOR socketPos = XMVectorSet(0.95f, 1.0f, 0.40f - m_recoilRight, 0.0f);
+        XMVECTOR socketPos = XMVectorSet(0.80f, 1.34f, 0.25f - m_recoilRight, 0.0f);
         XMVECTOR muzzleOffset = XMVectorSet(0.0f, 0.0f, 0.95f, 0.0f);
         XMVECTOR armPos = XMVector3TransformCoord(muzzleOffset, armPitchRot) + socketPos;
 
@@ -255,10 +255,27 @@ namespace Overdrive
             effectiveInput.assaultBoost = false;
         }
 
+        // Update directional thruster inputs
+        m_moveForward = effectiveInput.moveForward;
+        m_moveRight   = effectiveInput.moveRight;
+        m_turnRate    = input.yawDelta / (deltaTime > 0.0001f ? deltaTime : 0.016f);
+
         // 2. Toggle Boost Mode (Tab / B button)
         if (effectiveInput.boostToggle)
         {
             m_boostOn = !m_boostOn;
+        }
+
+        // Detect AB exit to trigger forward reverse braking jets
+        if (m_wasAssaultBoost && !m_isAssaultBoost)
+        {
+            m_brakingTimer = 0.45f;
+        }
+        m_wasAssaultBoost = m_isAssaultBoost;
+
+        if (m_brakingTimer > 0.0f)
+        {
+            m_brakingTimer = std::max(0.0f, m_brakingTimer - deltaTime);
         }
 
         // 3. Assault Boost (AB) Toggle / Boost Kick / Brake Cancel
@@ -601,7 +618,7 @@ namespace Overdrive
         else
         {
             m_currentAcs += impact;
-            m_acsCooldownTimer = 2.4f; // 2.4s before ACS cooldown decay begins
+            m_acsCooldownTimer = 1.6f; // 1.6s before ACS cooldown decay begins
             if (m_currentAcs >= m_maxAcs)
             {
                 m_isStaggered = true;
@@ -649,8 +666,45 @@ namespace Overdrive
             m_isStaggered = false;
             m_currentAcs = 0.0f;
             m_respawnTimer = 3.5f;
+            if (audio)
+            {
+                audio->PlayExplosion(m_position, 2.4f);
+            }
             std::cout << "[COMBAT] LOCAL MECH DESTROYED! Respawning in 3.5s..." << std::endl;
         }
+    }
+
+    namespace
+    {
+        struct CardinalSpawnPoint
+        {
+            XMFLOAT3 pos;
+            float yaw;
+            const char* name;
+        };
+
+        static const CardinalSpawnPoint s_cardinalSpawnPoints[4] = {
+            { {   0.0f, 2.0f, -40.0f },  0.0f,        "SOUTH (Facing North)" },
+            { {   0.0f, 2.0f,  40.0f },  3.14159265f, "NORTH (Facing South)" },
+            { {  40.0f, 2.0f,   0.0f }, -1.5707963f,  "EAST (Facing West)" },
+            { { -40.0f, 2.0f,   0.0f },  1.5707963f,  "WEST (Facing East)" }
+        };
+    }
+
+    void MechController::Respawn()
+    {
+        static int s_lastSpawnIdx = -1;
+        int idx = std::rand() % 4;
+        if (idx == s_lastSpawnIdx)
+        {
+            idx = (idx + 1 + (std::rand() % 3)) % 4;
+        }
+        s_lastSpawnIdx = idx;
+
+        const auto& pt = s_cardinalSpawnPoints[idx];
+        Respawn(pt.pos, pt.yaw);
+        std::cout << "[COMBAT] >> RANDOM CARDINAL RESPAWN: " << pt.name << " at ("
+                  << pt.pos.x << ", " << pt.pos.y << ", " << pt.pos.z << ") <<" << std::endl;
     }
 
     void MechController::Respawn(const XMFLOAT3& spawnPos, float spawnYaw)

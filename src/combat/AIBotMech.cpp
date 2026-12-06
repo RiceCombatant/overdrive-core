@@ -78,7 +78,7 @@ namespace Overdrive
         if (!m_isStaggered)
         {
             m_currentAcs += impact;
-            m_acsCooldown = 2.2f;
+            m_acsCooldown = 1.6f;
 
             if (m_currentAcs >= m_maxAcs)
             {
@@ -197,7 +197,7 @@ namespace Overdrive
         }
         else if (m_currentAcs > 0.0f)
         {
-            m_currentAcs = std::max(0.0f, m_currentAcs - 220.0f * deltaTime);
+            m_currentAcs = std::max(0.0f, m_currentAcs - 380.0f * deltaTime);
         }
 
         // 3. Target Selection (Find closest living target between player and remote players)
@@ -406,8 +406,8 @@ namespace Overdrive
 
                 XMFLOAT3 muzzle = s_altArm ? GetRightMuzzlePosition() : GetLeftMuzzlePosition();
                 WeaponType wType = (m_botId % 2 == 0) ? WeaponType::KineticRifle : WeaponType::BeamRifle;
-                float dmg = 95.0f;
-                float imp = 65.0f;
+                float dmg = 58.0f;
+                float imp = 32.0f;
 
                 weaponSys->SpawnBotProjectile(muzzle, predictedTarget, wType, dmg, imp, 1.6f, false);
                 if (audio)
@@ -422,7 +422,7 @@ namespace Overdrive
             if (m_missileCooldown <= 0.0f && distToTarget > 25.0f && distToTarget < 160.0f)
             {
                 XMFLOAT3 rBackMuzzle = GetRightBackMuzzlePosition();
-                weaponSys->SpawnBotProjectile(rBackMuzzle, targetPos, WeaponType::MissilePod, 180.0f, 220.0f, 1.8f, true, targetPos);
+                weaponSys->SpawnBotProjectile(rBackMuzzle, targetPos, WeaponType::MissilePod, 88.0f, 42.0f, 1.8f, true, targetPos);
                 if (audio)
                 {
                     audio->PlayShootMissile(rBackMuzzle);

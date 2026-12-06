@@ -78,7 +78,8 @@ namespace Overdrive
             const InternalSystem& internal,
             AssembleTab currentTab,
             int selectedSlotIndex,
-            float animTime
+            float animTime,
+            bool previewThrusters = false
         );
 
         // Direct IP Connect rendering (Tailscale / LAN)
@@ -149,11 +150,11 @@ namespace Overdrive
 
         void CleanupRenderTarget();
 
-        void RenderMech(const MechController& mech, const WeaponSystem& weapons, const FrameSystem* frames, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV);
+        void RenderMech(const MechController& mech, const WeaponSystem& weapons, const FrameSystem* frames, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV, bool previewThrusters = false);
         void RenderFramePart(const FrameInstance& part, FrameSlot slot, const XMMATRIX& mountWorld, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV = false);
         void RenderMechWeapon(const WeaponInstance& weapon, const XMMATRIX& mountWorld, const XMMATRIX& view, const XMMATRIX& proj);
         void RenderJetPlume(const XMMATRIX& nozzleWorld, float length, float radius, const XMFLOAT4& outerColor, const XMFLOAT4& coreColor, const XMMATRIX& view, const XMMATRIX& proj);
-        void RenderMechThrusters(const MechController& mech, const XMMATRIX& mechWorld, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV);
+        void RenderMechThrusters(const MechController& mech, const XMMATRIX& mechWorld, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV, const FrameSystem* frames = nullptr, bool previewThrusters = false);
         void RenderRemoteMechThrusters(const RemoteMech& remoteMech, const XMMATRIX& mechWorld, const XMMATRIX& view, const XMMATRIX& proj);
         void RenderEnemyMech(const RemoteMech& remoteMech, const XMMATRIX& view, const XMMATRIX& proj);
         void RenderAIBots(const std::vector<AIBotMech>& aiBots, const XMMATRIX& view, const XMMATRIX& proj);

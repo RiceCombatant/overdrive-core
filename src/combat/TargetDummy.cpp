@@ -33,7 +33,7 @@ namespace Overdrive
         else
         {
             m_currentAcs += impact;
-            m_acsCooldown = 2.2f; // 2.2s before ACS cooldown decay begins
+            m_acsCooldown = 1.5f; // 1.5s before ACS cooldown decay begins
             if (m_currentAcs >= m_maxAcs)
             {
                 m_isStaggered = true;
@@ -86,7 +86,7 @@ namespace Overdrive
             }
             else
             {
-                m_currentAcs = std::max(0.0f, m_currentAcs - deltaTime * 320.0f);
+                m_currentAcs = std::max(0.0f, m_currentAcs - deltaTime * 420.0f);
             }
         }
 

@@ -89,6 +89,13 @@ namespace Overdrive
         float GetQbDuration() const { return c_qbDuration; }
         bool IsGrounded() const { return m_isGrounded; }
 
+        // Dynamic Thruster & Motion Attributes (AC-style directional thrusters)
+        float GetMoveForward() const { return m_moveForward; }
+        float GetMoveRight() const { return m_moveRight; }
+        float GetTurnRate() const { return m_turnRate; }
+        float GetBrakingTimer() const { return m_brakingTimer; }
+        bool IsBraking() const { return m_brakingTimer > 0.0f; }
+
         float GetHp() const { return m_currentHp; }
         float GetMaxHp() const { return m_maxHp; }
         float GetHpRatio() const { return m_currentHp / m_maxHp; }
@@ -110,7 +117,8 @@ namespace Overdrive
         const std::vector<DamageIndicator>& GetDamageIndicators() const { return m_damageIndicators; }
         void TakeDamage(float damage, float impact = 60.0f, float directHitMult = 1.6f, const XMFLOAT3* hitSourceWorldPos = nullptr, AudioManager* audio = nullptr);
         void ApplyKnockback(const XMFLOAT3& direction, float force);
-        void Respawn(const XMFLOAT3& spawnPos = { 0.0f, 0.5f, 0.0f }, float spawnYaw = 0.0f);
+        void Respawn(const XMFLOAT3& spawnPos, float spawnYaw);
+        void Respawn(); // Random cardinal spawn point (South, North, East, West) facing arena center
 
         // Procedural Motion, Recoil & Aim Sockets
         void TriggerRecoilRight(float strength = 0.22f);
@@ -165,6 +173,13 @@ namespace Overdrive
         bool m_isAscending    = false;
         bool m_allowSliding   = true; // False when stationary on ground to lock slope sliding
         
+        // Directional Thruster & Braking States
+        float m_moveForward   = 0.0f;
+        float m_moveRight     = 0.0f;
+        float m_turnRate      = 0.0f;
+        float m_brakingTimer  = 0.0f;
+        bool  m_wasAssaultBoost = false;
+
         // Quick Boost timer
         float m_qbTimer       = 0.0f;
         XMFLOAT3 m_qbDirection = { 0.0f, 0.0f, 1.0f };
@@ -192,7 +207,7 @@ namespace Overdrive
         bool  m_isStaggered      = false;
         float m_staggerTimer     = 0.0f;
         float m_acsCooldownTimer = 0.0f;
-        float m_acsRecoveryRate  = 350.0f;
+        float m_acsRecoveryRate  = 450.0f;
         const float c_staggerDuration = 2.4f;
         float m_staggerAlarmTimer = 0.0f;
 

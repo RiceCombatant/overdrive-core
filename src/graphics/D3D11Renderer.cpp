@@ -1606,7 +1606,7 @@ namespace Overdrive
             bool isCurrentLocked = (lockInfo.hasTarget && !lockInfo.isRemoteMech && lockInfo.targetIndex == i);
 
             // Dynamic scale: maintain comfortable size at any distance
-            float scale = std::clamp(dist * 0.045f, 1.2f, 6.5f);
+            float scale = std::clamp(dist * 0.065f, 1.8f, 11.0f);
 
             auto addWorldPoint = [&](float r, float u) -> XMFLOAT3 {
                 XMVECTOR p = targetPos + rightVec * r + upVec * u;
@@ -1660,10 +1660,10 @@ namespace Overdrive
                     addL(-dSize, 0.0f, 0.0f, dSize, lockRed);
                 }
 
-                // 4. Enemy AP / HP Bar above the target
-                float barY = bh + scale * 0.20f;
-                float barW = scale * 0.65f;
-                float barH = scale * 0.06f;
+                // 4. Enemy AP / HP Bar above the target (Enlarged)
+                float barW = scale * 1.10f;
+                float barH = scale * 0.16f;
+                float barY = bh + scale * 0.26f;
                 float hpRatio = target.GetHpRatio();
                 XMFLOAT4 hpColor = hpRatio > 0.4f ? hpGreen : hpRed;
 
@@ -1673,16 +1673,20 @@ namespace Overdrive
                 addL( barW, barY + barH, -barW, barY + barH, hpBg);
                 addL(-barW, barY + barH, -barW, barY, hpBg);
 
-                // Filled health line
+                // Filled health solid block (5 horizontal lines across barH)
                 float fillW = -barW + (barW * 2.0f) * std::clamp(hpRatio, 0.0f, 1.0f);
                 if (fillW > -barW + 0.01f)
                 {
-                    addL(-barW, barY + barH * 0.5f, fillW, barY + barH * 0.5f, hpColor);
+                    for (int s = 1; s <= 5; ++s)
+                    {
+                        float lineY = barY + barH * (static_cast<float>(s) / 6.0f);
+                        addL(-barW, lineY, fillW, lineY, hpColor);
+                    }
                 }
 
-                // 4.1 Enemy ACS Bar right below HP Bar
-                float acsBarY = barY - scale * 0.075f;
-                float acsBarH = scale * 0.045f;
+                // 4.1 Enemy ACS Bar right below HP Bar (Enlarged)
+                float acsBarH = scale * 0.09f;
+                float acsBarY = barY - acsBarH - scale * 0.035f;
                 float acsRatio = target.GetAcsRatio();
                 static float s_dummyStgBlink = 0.0f;
                 s_dummyStgBlink += 0.016f;
@@ -1697,19 +1701,23 @@ namespace Overdrive
                 float acsFillW = -barW + (barW * 2.0f) * std::clamp(acsRatio, 0.0f, 1.0f);
                 if (acsFillW > -barW + 0.01f)
                 {
-                    addL(-barW, acsBarY + acsBarH * 0.5f, acsFillW, acsBarY + acsBarH * 0.5f, acsColor);
+                    for (int s = 1; s <= 3; ++s)
+                    {
+                        float lineY = acsBarY + acsBarH * (static_cast<float>(s) / 4.0f);
+                        addL(-barW, lineY, acsFillW, lineY, acsColor);
+                    }
                 }
 
                 // 4.2 Staggered banner if target is staggered
                 if (target.IsStaggered())
                 {
                     std::string stgStr = "! STAGGERED !";
-                    float stgCharW = scale * 0.055f;
-                    float stgCharH = scale * 0.10f;
-                    float stgCharSp = scale * 0.02f;
+                    float stgCharW = scale * 0.07f;
+                    float stgCharH = scale * 0.13f;
+                    float stgCharSp = scale * 0.025f;
                     float stgTotalW = static_cast<float>(stgStr.length()) * (stgCharW + stgCharSp);
                     float stgCurR = -stgTotalW * 0.5f;
-                    float stgTextY = barY + barH + scale * 0.10f;
+                    float stgTextY = barY + barH + scale * 0.14f;
                     XMFLOAT4 stgCol = XMFLOAT4(1.0f, 0.18f, 0.12f, dStgAlpha);
 
                     for (char c : stgStr)
@@ -1738,12 +1746,12 @@ namespace Overdrive
                 // 5. Distance string below target
                 int dInt = static_cast<int>(std::round(dist));
                 std::string dStr = "[ " + std::to_string(dInt) + "M ]";
-                float charW = scale * 0.07f;
-                float charH = scale * 0.13f;
-                float charSp = scale * 0.03f;
+                float charW = scale * 0.08f;
+                float charH = scale * 0.15f;
+                float charSp = scale * 0.035f;
                 float totalW = static_cast<float>(dStr.length()) * (charW + charSp);
                 float startR = -totalW * 0.5f;
-                float textY = -bh - scale * 0.25f;
+                float textY = -bh - scale * 0.28f;
 
                 float curR = startR;
                 for (char c : dStr)
@@ -1835,7 +1843,7 @@ namespace Overdrive
                 XMVECTOR upVec = XMVector3Cross(toCam, rightVec);
 
                 bool isCurrentLocked = (lockInfo.hasTarget && lockInfo.isRemoteMech && lockInfo.remotePlayerId == rMech.GetPlayerId());
-                float scale = std::clamp(dist * 0.045f, 1.2f, 6.5f);
+                float scale = std::clamp(dist * 0.065f, 1.8f, 11.0f);
 
                 auto addWorldPointR = [&](float r, float u) -> XMFLOAT3 {
                     XMVECTOR p = targetPos + rightVec * r + upVec * u;
@@ -1852,15 +1860,15 @@ namespace Overdrive
                 uint8_t pId = rMech.GetPlayerId();
                 std::string playerName = "PLAYER " + std::to_string(pId + 1);
 
-                float barY = scale * 0.70f;
-                float barW = scale * 0.75f;
-                float barH = scale * 0.07f;
+                float barY = scale * 0.85f;
+                float barW = scale * 1.15f;
+                float barH = scale * 0.16f;
 
                 if (rMech.IsDestroyed())
                 {
                     // Render "DESTROYED" status marker above destroyed mech
                     std::string destStr = "DESTROYED";
-                    float charH = scale * 0.08f;
+                    float charH = scale * 0.10f;
                     float charW = charH * 0.70f;
                     float charSp = charW * 0.35f;
                     float totalW = destStr.length() * (charW + charSp);
@@ -1887,7 +1895,7 @@ namespace Overdrive
                     continue;
                 }
 
-                // Enemy HP Bar
+                // Enemy HP Bar (Enlarged)
                 float hpRatio = rMech.GetHpRatio();
                 XMFLOAT4 hpColor = hpRatio > 0.4f ? hpGreen : hpRed;
 
@@ -1896,15 +1904,20 @@ namespace Overdrive
                 addLR( barW, barY + barH, -barW, barY + barH, hpBg);
                 addLR(-barW, barY + barH, -barW, barY, hpBg);
 
+                // Solid block health fill (5 dense lines across barH)
                 float fillW = -barW + (barW * 2.0f) * std::clamp(hpRatio, 0.0f, 1.0f);
                 if (fillW > -barW + 0.01f)
                 {
-                    addLR(-barW, barY + barH * 0.5f, fillW, barY + barH * 0.5f, hpColor);
+                    for (int s = 1; s <= 5; ++s)
+                    {
+                        float lineY = barY + barH * (static_cast<float>(s) / 6.0f);
+                        addLR(-barW, lineY, fillW, lineY, hpColor);
+                    }
                 }
 
-                // Enemy ACS Bar right below HP Bar
-                float acsBarY = barY - scale * 0.075f;
-                float acsBarH = scale * 0.045f;
+                // Enemy ACS Bar right below HP Bar (Enlarged)
+                float acsBarH = scale * 0.09f;
+                float acsBarY = barY - acsBarH - scale * 0.035f;
                 float acsRatio = rMech.GetAcsRatio();
                 static float s_remoteStgBlink = 0.0f;
                 s_remoteStgBlink += 0.016f;
@@ -1919,19 +1932,23 @@ namespace Overdrive
                 float acsFillW = -barW + (barW * 2.0f) * std::clamp(acsRatio, 0.0f, 1.0f);
                 if (acsFillW > -barW + 0.01f)
                 {
-                    addLR(-barW, acsBarY + acsBarH * 0.5f, acsFillW, acsBarY + acsBarH * 0.5f, acsColor);
+                    for (int s = 1; s <= 3; ++s)
+                    {
+                        float lineY = acsBarY + acsBarH * (static_cast<float>(s) / 4.0f);
+                        addLR(-barW, lineY, acsFillW, lineY, acsColor);
+                    }
                 }
 
                 // Staggered banner if remote mech is staggered
                 if (rMech.IsStaggered())
                 {
                     std::string stgStr = "! STAGGERED !";
-                    float stgCharW = scale * 0.055f;
-                    float stgCharH = scale * 0.10f;
-                    float stgCharSp = scale * 0.02f;
+                    float stgCharW = scale * 0.07f;
+                    float stgCharH = scale * 0.13f;
+                    float stgCharSp = scale * 0.025f;
                     float stgTotalW = static_cast<float>(stgStr.length()) * (stgCharW + stgCharSp);
                     float stgCurR = -stgTotalW * 0.5f;
-                    float stgTextY = barY + barH + scale * (isCurrentLocked ? 0.22f : 0.10f);
+                    float stgTextY = barY + barH + scale * (isCurrentLocked ? 0.32f : 0.16f);
                     XMFLOAT4 stgCol = XMFLOAT4(1.0f, 0.18f, 0.12f, rStgAlpha);
 
                     for (char c : stgStr)
@@ -1981,12 +1998,12 @@ namespace Overdrive
                     addLR(bw, -bh, bw, -bh + blen, col);
 
                     // Player Name label above HP bar
-                    float pCharW = scale * 0.05f;
-                    float pCharH = scale * 0.09f;
-                    float pCharSp = scale * 0.02f;
+                    float pCharW = scale * 0.065f;
+                    float pCharH = scale * 0.11f;
+                    float pCharSp = scale * 0.025f;
                     float pTotalW = static_cast<float>(playerName.length()) * (pCharW + pCharSp);
                     float pStartR = -pTotalW * 0.5f;
-                    float pTextY = barY + barH + scale * 0.08f;
+                    float pTextY = barY + barH + scale * 0.12f;
                     float pCurR = pStartR;
                     for (char c : playerName)
                     {
@@ -2024,12 +2041,12 @@ namespace Overdrive
                     // Distance display
                     int dInt = static_cast<int>(std::round(dist));
                     std::string dStr = "[ " + std::to_string(dInt) + "M ]";
-                    float charW = scale * 0.07f;
-                    float charH = scale * 0.13f;
-                    float charSp = scale * 0.03f;
+                    float charW = scale * 0.08f;
+                    float charH = scale * 0.15f;
+                    float charSp = scale * 0.035f;
                     float totalW = static_cast<float>(dStr.length()) * (charW + charSp);
                     float curR = -totalW * 0.5f;
-                    float textY = -bh - scale * 0.25f;
+                    float textY = -bh - scale * 0.28f;
 
                     for (char c : dStr)
                     {
@@ -2094,7 +2111,7 @@ namespace Overdrive
                 XMVECTOR upVec = XMVector3Cross(toCam, rightVec);
 
                 bool isCurrentLocked = (lockInfo.hasTarget && lockInfo.isAIBot && lockInfo.botId == bot.GetBotId());
-                float scale = std::clamp(dist * 0.045f, 1.2f, 6.5f);
+                float scale = std::clamp(dist * 0.065f, 1.8f, 11.0f);
 
                 auto addWorldPointB = [&](float r, float u) -> XMFLOAT3 {
                     XMVECTOR p = targetPos + rightVec * r + upVec * u;
@@ -2111,14 +2128,14 @@ namespace Overdrive
                 uint8_t bId = bot.GetBotId();
                 std::string botName = "BOT " + std::to_string(bId + 1);
 
-                float barY = scale * 0.70f;
-                float barW = scale * 0.75f;
-                float barH = scale * 0.07f;
+                float barY = scale * 0.85f;
+                float barW = scale * 1.15f;
+                float barH = scale * 0.16f;
 
                 if (bot.IsDestroyed())
                 {
                     std::string destStr = "DESTROYED";
-                    float charH = scale * 0.08f;
+                    float charH = scale * 0.10f;
                     float charW = charH * 0.70f;
                     float charSp = charW * 0.35f;
                     float totalW = destStr.length() * (charW + charSp);
@@ -2145,7 +2162,7 @@ namespace Overdrive
                     continue;
                 }
 
-                // Bot HP Bar
+                // Bot HP Bar (Enlarged)
                 float hpRatio = bot.GetHpRatio();
                 XMFLOAT4 hpColor = hpRatio > 0.4f ? hpGreen : hpRed;
 
@@ -2154,15 +2171,20 @@ namespace Overdrive
                 addLB( barW, barY + barH, -barW, barY + barH, hpBg);
                 addLB(-barW, barY + barH, -barW, barY, hpBg);
 
+                // Solid block health fill (5 dense lines across barH)
                 float fillW = -barW + (barW * 2.0f) * std::clamp(hpRatio, 0.0f, 1.0f);
                 if (fillW > -barW + 0.01f)
                 {
-                    addLB(-barW, barY + barH * 0.5f, fillW, barY + barH * 0.5f, hpColor);
+                    for (int s = 1; s <= 5; ++s)
+                    {
+                        float lineY = barY + barH * (static_cast<float>(s) / 6.0f);
+                        addLB(-barW, lineY, fillW, lineY, hpColor);
+                    }
                 }
 
-                // Bot ACS Bar
-                float acsBarY = barY - scale * 0.075f;
-                float acsBarH = scale * 0.045f;
+                // Bot ACS Bar (Enlarged)
+                float acsBarH = scale * 0.09f;
+                float acsBarY = barY - acsBarH - scale * 0.035f;
                 float acsRatio = bot.GetAcsRatio();
                 static float s_botStgBlink = 0.0f;
                 s_botStgBlink += 0.016f;
@@ -2177,18 +2199,22 @@ namespace Overdrive
                 float acsFillW = -barW + (barW * 2.0f) * std::clamp(acsRatio, 0.0f, 1.0f);
                 if (acsFillW > -barW + 0.01f)
                 {
-                    addLB(-barW, acsBarY + acsBarH * 0.5f, acsFillW, acsBarY + acsBarH * 0.5f, acsColor);
+                    for (int s = 1; s <= 3; ++s)
+                    {
+                        float lineY = acsBarY + acsBarH * (static_cast<float>(s) / 4.0f);
+                        addLB(-barW, lineY, acsFillW, lineY, acsColor);
+                    }
                 }
 
                 if (bot.IsStaggered())
                 {
                     std::string stgStr = "! STAGGERED !";
-                    float stgCharW = scale * 0.055f;
-                    float stgCharH = scale * 0.10f;
-                    float stgCharSp = scale * 0.02f;
+                    float stgCharW = scale * 0.07f;
+                    float stgCharH = scale * 0.13f;
+                    float stgCharSp = scale * 0.025f;
                     float stgTotalW = static_cast<float>(stgStr.length()) * (stgCharW + stgCharSp);
                     float stgCurR = -stgTotalW * 0.5f;
-                    float stgTextY = barY + barH + scale * (isCurrentLocked ? 0.22f : 0.10f);
+                    float stgTextY = barY + barH + scale * (isCurrentLocked ? 0.32f : 0.16f);
                     XMFLOAT4 stgCol = XMFLOAT4(1.0f, 0.18f, 0.12f, bStgAlpha);
 
                     for (char c : stgStr)
@@ -2238,12 +2264,12 @@ namespace Overdrive
                     addLB(bw, -bh, bw, -bh + blen, col);
 
                     // Bot Name label above HP bar
-                    float pCharW = scale * 0.05f;
-                    float pCharH = scale * 0.09f;
-                    float pCharSp = scale * 0.02f;
+                    float pCharW = scale * 0.065f;
+                    float pCharH = scale * 0.11f;
+                    float pCharSp = scale * 0.025f;
                     float pTotalW = static_cast<float>(botName.length()) * (pCharW + pCharSp);
                     float pStartR = -pTotalW * 0.5f;
-                    float pTextY = barY + barH + scale * 0.08f;
+                    float pTextY = barY + barH + scale * 0.12f;
                     float pCurR = pStartR;
                     for (char c : botName)
                     {
@@ -2278,12 +2304,12 @@ namespace Overdrive
                     // Distance display
                     int dInt = static_cast<int>(std::round(dist));
                     std::string dStr = "[ " + std::to_string(dInt) + "M ]";
-                    float charW = scale * 0.07f;
-                    float charH = scale * 0.13f;
-                    float charSp = scale * 0.03f;
+                    float charW = scale * 0.08f;
+                    float charH = scale * 0.15f;
+                    float charSp = scale * 0.035f;
                     float totalW = static_cast<float>(dStr.length()) * (charW + charSp);
                     float curR = -totalW * 0.5f;
-                    float textY = -bh - scale * 0.25f;
+                    float textY = -bh - scale * 0.28f;
 
                     for (char c : dStr)
                     {
@@ -2434,9 +2460,10 @@ namespace Overdrive
             float scaleY = weapon.data.modelSize.y / std::max(0.01f, mSize.y);
             float scaleZ = weapon.data.modelSize.z / std::max(0.01f, mSize.z);
 
-            // Center origin, scale, spin barrel for rotary weapons, and fit mech mount specifications
+            // Center origin, scale, orient forward (+Z) by 180-deg Y-rotation, spin barrel for rotary weapons, and fit mech mount specifications
             XMMATRIX modelTrans = XMMatrixTranslation(-mCenter.x, -mCenter.y, -mCenter.z)
                                 * XMMatrixScaling(scaleX, scaleY, scaleZ)
+                                * XMMatrixRotationY(XM_PI)
                                 * spinMat
                                 * mountWorld;
 
@@ -2504,8 +2531,9 @@ namespace Overdrive
 
         if (model && model->IsValid())
         {
-            const auto& mCenter = model->GetCenter();
-            XMMATRIX modelTrans = XMMatrixTranslation(-mCenter.x, -mCenter.y, -mCenter.z) * mountWorld;
+            // Frame parts are modeled in global mech coordinate space (origin at feet/waist),
+            // so we preserve the original offsets instead of auto-centering to origin.
+            XMMATRIX modelTrans = mountWorld;
 
             D3D11_MAPPED_SUBRESOURCE mapped;
             if (SUCCEEDED(m_context->Map(m_constantBuffer.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped)))
@@ -2549,8 +2577,10 @@ namespace Overdrive
         m_context->DrawIndexed(mesh.indexCount, 0, 0);
     }
 
-    void D3D11Renderer::RenderMech(const MechController& mech, const WeaponSystem& weapons, const FrameSystem* frames, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV)
+    void D3D11Renderer::RenderMech(const MechController& mech, const WeaponSystem& weapons, const FrameSystem* frames, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV, bool previewThrusters)
     {
+        if (mech.IsDestroyed()) return;
+
         XMFLOAT3 pos = mech.GetPosition();
         float hoverBob = mech.GetHoverBobOffset();
 
@@ -2630,24 +2660,28 @@ namespace Overdrive
         float rRecoil = mech.GetRecoilRight();
         float lRecoil = mech.GetRecoilLeft();
 
-        // 1. Right Arm Weapon
-        XMMATRIX raMat = XMMatrixRotationX(-aimPitch) * XMMatrixTranslation(0.95f, 1.0f, 0.40f - rRecoil) * world;
+        // 1. Right Arm Weapon (Mount aligned with arm manipulator hand at X=0.80f, Y=1.34f, Z=0.25f)
+        XMMATRIX raMat = XMMatrixRotationX(-aimPitch) * XMMatrixTranslation(0.80f, 1.34f, 0.25f - rRecoil) * world;
         RenderMechWeapon(weapons.GetSlot(WeaponSlot::RightArm), raMat, view, proj);
 
-        // 2. Left Arm Weapon
-        XMMATRIX laMat = XMMatrixRotationX(-aimPitch) * XMMatrixTranslation(-0.95f, 1.0f, 0.40f - lRecoil) * world;
+        // 2. Left Arm Weapon (Mount aligned with arm manipulator hand at X=-0.80f, Y=1.34f, Z=0.25f)
+        XMMATRIX laMat = XMMatrixRotationX(-aimPitch) * XMMatrixTranslation(-0.80f, 1.34f, 0.25f - lRecoil) * world;
         RenderMechWeapon(weapons.GetSlot(WeaponSlot::LeftArm), laMat, view, proj);
 
-        // 3. Right Back Hanger Weapon (mounted tilted upward/backward on shoulder)
-        XMMATRIX rbMat = XMMatrixRotationRollPitchYaw(1.22f, 0.0f, 0.0f) * XMMatrixTranslation(0.80f, 2.15f, -0.40f) * world;
-        RenderMechWeapon(weapons.GetSlot(WeaponSlot::RightBack), rbMat, view, proj);
+        // 3. Right Back Hanger Weapon (BackOnly weapons fire forward, hanger arm weapons stowed upward)
+        const auto& rbSlot = weapons.GetSlot(WeaponSlot::RightBack);
+        float rbPitch = (rbSlot.data.category == WeaponCategory::BackOnlyWeapon) ? 0.05f : 1.22f;
+        XMMATRIX rbMat = XMMatrixRotationRollPitchYaw(rbPitch, 0.0f, 0.0f) * XMMatrixTranslation(0.80f, 2.15f, -0.40f) * world;
+        RenderMechWeapon(rbSlot, rbMat, view, proj);
 
-        // 4. Left Back Hanger Weapon (mounted tilted upward/backward on shoulder)
-        XMMATRIX lbMat = XMMatrixRotationRollPitchYaw(1.22f, 0.0f, 0.0f) * XMMatrixTranslation(-0.80f, 2.15f, -0.40f) * world;
-        RenderMechWeapon(weapons.GetSlot(WeaponSlot::LeftBack), lbMat, view, proj);
+        // 4. Left Back Hanger Weapon (BackOnly weapons fire forward, hanger arm weapons stowed upward)
+        const auto& lbSlot = weapons.GetSlot(WeaponSlot::LeftBack);
+        float lbPitch = (lbSlot.data.category == WeaponCategory::BackOnlyWeapon) ? 0.05f : 1.22f;
+        XMMATRIX lbMat = XMMatrixRotationRollPitchYaw(lbPitch, 0.0f, 0.0f) * XMMatrixTranslation(-0.80f, 2.15f, -0.40f) * world;
+        RenderMechWeapon(lbSlot, lbMat, view, proj);
 
         // 5. Thruster Jet Plumes (Back Main, Shoulder Boosters, Foot Verniers)
-        RenderMechThrusters(mech, world, view, proj, isFPV);
+        RenderMechThrusters(mech, world, view, proj, isFPV, frames, previewThrusters);
 
         // 6. Laser Blade Slash Plasma Arc
         if (weapons.IsBladeSlashing())
@@ -2708,10 +2742,10 @@ namespace Overdrive
         lWp.data.type = WeaponType::BeamRifle;
         lbWp.data.type = WeaponType::HeavyPlasma;
 
-        XMMATRIX raMat = XMMatrixTranslation(0.95f, 1.0f, 0.40f) * world;
+        XMMATRIX raMat = XMMatrixTranslation(0.80f, 1.34f, 0.25f) * world;
         RenderMechWeapon(rWp, raMat, view, proj);
 
-        XMMATRIX laMat = XMMatrixTranslation(-0.95f, 1.0f, 0.40f) * world;
+        XMMATRIX laMat = XMMatrixTranslation(-0.80f, 1.34f, 0.25f) * world;
         RenderMechWeapon(lWp, laMat, view, proj);
 
         XMMATRIX lbMat = XMMatrixRotationRollPitchYaw(1.22f, 0.0f, 0.0f) * XMMatrixTranslation(-0.80f, 2.15f, -0.40f) * world;
@@ -2761,18 +2795,22 @@ namespace Overdrive
         }
     }
 
-    void D3D11Renderer::RenderMechThrusters(const MechController& mech, const XMMATRIX& mechWorld, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV)
+    void D3D11Renderer::RenderMechThrusters(const MechController& mech, const XMMATRIX& mechWorld, const XMMATRIX& view, const XMMATRIX& proj, bool isFPV, const FrameSystem* frames, bool previewThrusters)
     {
         if (mech.IsDestroyed()) return;
 
-        bool isKick = mech.IsBoostKicking();
-        bool isAB = mech.IsAssaultBoost();
-        bool isQB = mech.IsQuickBoost();
-        bool isBoost = mech.IsBoostMode();
-        bool isAscend = mech.IsAscending();
+        bool isKick    = mech.IsBoostKicking();
+        bool isAB      = mech.IsAssaultBoost();
+        bool isQB      = mech.IsQuickBoost();
+        bool isBoost   = mech.IsBoostMode() || previewThrusters;
+        bool isAscend  = mech.IsAscending();
+        bool isBrake   = mech.IsBraking();
+        float moveFwd  = mech.GetMoveForward();
+        float moveRgt  = mech.GetMoveRight();
+        float turnRate = mech.GetTurnRate();
 
         // If no thrusters active, return early
-        if (!isKick && !isAB && !isQB && !isBoost && !isAscend) return;
+        if (!isKick && !isAB && !isQB && !isBoost && !isAscend && !isBrake) return;
 
         static uint32_t s_frameCounter = 0;
         s_frameCounter++;
@@ -2780,35 +2818,38 @@ namespace Overdrive
 
         float mainLen = 0.0f;
         float mainRad = 0.0f;
-        float shoulderLen = 0.0f;
-        float shoulderRad = 0.0f;
+        float calfLen = 0.0f;
+        float calfRad = 0.0f;
         float footLen = 0.0f;
         float footRad = 0.0f;
+        float brakeLen = 0.0f;
+        float brakeRad = 0.0f;
+        float shoulderLeftLen = 0.0f;
+        float shoulderRightLen = 0.0f;
 
         XMFLOAT4 outerColor = { 0.20f, 0.85f, 1.0f, 1.0f }; // Cyber Cyan
         XMFLOAT4 coreColor  = { 0.95f, 1.00f, 1.0f, 1.0f }; // Pure White
 
+        float curSpeed = mech.GetCurrentSpeed();
+        float speedFactor = previewThrusters ? 0.75f : std::clamp(curSpeed / 55.0f, 0.0f, 1.0f);
+
         if (isKick)
         {
-            // Boost Kick: Colossal thrust blast pushing mech forward into impact
+            // Boost Kick: Colossal forward thrust blast
             mainLen = (8.5f + 1.5f * std::sin(s_frameCounter * 0.5f)) * flicker;
             mainRad = 0.55f * flicker;
-            shoulderLen = 4.2f * flicker;
-            shoulderRad = 0.32f * flicker;
-            footLen = 3.2f * flicker;
-            footRad = 0.28f * flicker;
+            calfLen = 4.2f * flicker;
+            calfRad = 0.30f * flicker;
             outerColor = { 1.0f, 0.25f, 0.05f, 1.0f }; // Ultra-hot Crimson/Orange
             coreColor  = { 1.0f, 1.0f, 0.9f, 1.0f };   // White-hot plasma core
         }
         else if (isAB)
         {
-            // Assault Boost: Massive afterburner flames
+            // Assault Boost: Massive afterburner flames + calf thrust
             mainLen = (6.8f + 1.2f * std::sin(s_frameCounter * 0.35f)) * flicker;
             mainRad = 0.44f * flicker;
-            shoulderLen = 3.6f * flicker;
-            shoulderRad = 0.26f * flicker;
-            footLen = 2.4f * flicker;
-            footRad = 0.22f * flicker;
+            calfLen = 3.6f * flicker;
+            calfRad = 0.26f * flicker;
             outerColor = { 1.0f, 0.45f, 0.10f, 1.0f }; // Blazing Orange
             coreColor  = { 1.0f, 0.95f, 0.75f, 1.0f }; // Superheated Yellow-White
         }
@@ -2819,35 +2860,78 @@ namespace Overdrive
             float burstScale = std::clamp(qbProgress, 0.0f, 1.0f);
             mainLen = (4.6f * burstScale + 1.2f) * flicker;
             mainRad = (0.42f * burstScale + 0.16f) * flicker;
-            shoulderLen = (3.4f * burstScale + 0.8f) * flicker;
-            shoulderRad = (0.32f * burstScale + 0.12f) * flicker;
-            footLen = (2.2f * burstScale + 0.5f) * flicker;
-            footRad = (0.24f * burstScale + 0.10f) * flicker;
+
+            // Calf boosters ignite powerfully during forward/diagonal QB
+            if (moveFwd >= -0.2f)
+            {
+                calfLen = (3.2f * burstScale + 0.6f) * flicker;
+                calfRad = (0.28f * burstScale + 0.10f) * flicker;
+            }
+            // Backward QB triggers front knee reverse braking plumes
+            if (moveFwd < -0.2f)
+            {
+                brakeLen = (3.2f * burstScale + 0.6f) * flicker;
+                brakeRad = (0.28f * burstScale + 0.10f) * flicker;
+            }
+            // Lateral QB triggers opposite shoulder attitude vernier
+            if (moveRgt > 0.3f)
+            {
+                shoulderLeftLen = (2.2f * burstScale + 0.5f) * flicker;
+            }
+            else if (moveRgt < -0.3f)
+            {
+                shoulderRightLen = (2.2f * burstScale + 0.5f) * flicker;
+            }
+
             outerColor = { 0.25f, 0.92f, 1.0f, 1.0f }; // High-voltage Cyan
             coreColor  = { 1.0f, 1.0f, 1.0f, 1.0f };
         }
         else
         {
-            // Standard Boost / Hover / Ascend
-            float curSpeed = mech.GetCurrentSpeed();
-            float speedFactor = std::clamp(curSpeed / 55.0f, 0.0f, 1.0f);
-
+            // Standard Boost Mode (AC-style: Primarily Back Main Thrusters only!)
             if (isBoost)
             {
-                mainLen = (1.3f + speedFactor * 1.5f) * flicker;
-                mainRad = (0.20f + speedFactor * 0.08f) * flicker;
-                shoulderLen = (0.6f + speedFactor * 0.8f) * flicker;
-                shoulderRad = (0.12f + speedFactor * 0.05f) * flicker;
-                footLen = 0.8f * flicker;
-                footRad = 0.14f * flicker;
+                mainLen = (1.6f + speedFactor * 1.5f) * flicker;
+                mainRad = (0.22f + speedFactor * 0.08f) * flicker;
+
+                // Calves only lightly ignite during high-speed sprint dash (speedFactor > 0.6)
+                if (speedFactor > 0.60f)
+                {
+                    calfLen = (speedFactor - 0.60f) * 1.8f * flicker;
+                    calfRad = 0.18f * flicker;
+                }
             }
 
+            // Vertical Ascend / Lift (Only active when Space/Jump is pressed)
             if (isAscend)
             {
-                footLen = std::max(footLen, (2.8f + 0.4f * std::sin(s_frameCounter * 0.4f)) * flicker);
-                footRad = std::max(footRad, 0.28f * flicker);
+                footLen = (2.4f + 0.4f * std::sin(s_frameCounter * 0.4f)) * flicker;
+                footRad = 0.24f * flicker;
                 mainLen = std::max(mainLen, 1.8f * flicker);
                 mainRad = std::max(mainRad, 0.22f * flicker);
+            }
+        }
+
+        // Brake plume on AB deceleration or backward brake
+        if (isBrake || (isBoost && moveFwd < -0.6f))
+        {
+            float bScale = isBrake ? (mech.GetBrakingTimer() / 0.45f) : 0.8f;
+            brakeLen = std::max(brakeLen, (2.6f * bScale) * flicker);
+            brakeRad = std::max(brakeRad, 0.22f * flicker);
+            outerColor = { 1.0f, 0.70f, 0.20f, 1.0f }; // Golden brake flare
+        }
+
+        // Turning attitude pulse on shoulder lateral verniers (right turn fires left shoulder outward)
+        if (std::abs(turnRate) > 0.8f)
+        {
+            float tFactor = std::clamp((std::abs(turnRate) - 0.8f) / 2.5f, 0.0f, 1.0f);
+            if (turnRate > 0.0f)
+            {
+                shoulderLeftLen = std::max(shoulderLeftLen, (1.2f + tFactor * 1.2f) * flicker);
+            }
+            else
+            {
+                shoulderRightLen = std::max(shoulderRightLen, (1.2f + tFactor * 1.2f) * flicker);
             }
         }
 
@@ -2855,8 +2939,30 @@ namespace Overdrive
         m_context->OMSetBlendState(m_additiveBlendState.Get(), nullptr, 0xFFFFFFFF);
         m_context->OMSetDepthStencilState(m_thrusterDepthState.Get(), 0);
 
-        // 1. Back Main Thrusters (Left & Right)
-        if (mainLen > 0.05f)
+        // 1. Back Main Thrusters (From equipped Core part or fallback)
+        bool hasCustomCoreThrusters = false;
+        if (frames)
+        {
+            const auto& corePart = frames->GetSlot(FrameSlot::Core);
+            if (corePart.IsValid() && !corePart.data.thrusters.empty())
+            {
+                hasCustomCoreThrusters = true;
+                for (const auto& th : corePart.data.thrusters)
+                {
+                    float len = mainLen * th.lengthScale;
+                    float rad = mainRad * th.radiusScale;
+                    if (len > 0.05f)
+                    {
+                        XMMATRIX rotM = XMMatrixRotationRollPitchYaw(th.rotation.x, th.rotation.y, th.rotation.z);
+                        XMMATRIX transM = XMMatrixTranslation(th.offset.x, th.offset.y, th.offset.z);
+                        XMMATRIX nozzleMat = rotM * transM * mechWorld;
+                        RenderJetPlume(nozzleMat, len, rad, outerColor, coreColor, view, proj);
+                    }
+                }
+            }
+        }
+
+        if (!hasCustomCoreThrusters && mainLen > 0.05f)
         {
             XMMATRIX leftMainMat  = XMMatrixTranslation(-0.35f, 1.60f, -0.55f) * mechWorld;
             XMMATRIX rightMainMat = XMMatrixTranslation( 0.35f, 1.60f, -0.55f) * mechWorld;
@@ -2864,20 +2970,69 @@ namespace Overdrive
             RenderJetPlume(rightMainMat, mainLen, mainRad, outerColor, coreColor, view, proj);
         }
 
-        // 2. Shoulder Side Boosters (Left & Right, slightly canted outward)
-        if (shoulderLen > 0.05f)
+        // 2. Shoulder Lateral Attitude Verniers (Firing outward ±X on turn / side QB)
+        float sRad = 0.16f * flicker;
+        if (shoulderLeftLen > 0.05f)
         {
-            XMMATRIX leftShoulderMat  = XMMatrixRotationY( 0.10f) * XMMatrixTranslation(-0.78f, 1.85f, -0.42f) * mechWorld;
-            XMMATRIX rightShoulderMat = XMMatrixRotationY(-0.10f) * XMMatrixTranslation( 0.78f, 1.85f, -0.42f) * mechWorld;
-            RenderJetPlume(leftShoulderMat,  shoulderLen, shoulderRad, outerColor, coreColor, view, proj);
-            RenderJetPlume(rightShoulderMat, shoulderLen, shoulderRad, outerColor, coreColor, view, proj);
+            // Left shoulder firing OUTWARD to the left (-X direction)
+            XMMATRIX leftShoulderMat = XMMatrixRotationY(XM_PIDIV2) * XMMatrixTranslation(-0.55f, 2.45f, -0.15f) * mechWorld;
+            RenderJetPlume(leftShoulderMat, shoulderLeftLen, sRad, outerColor, coreColor, view, proj);
+        }
+        if (shoulderRightLen > 0.05f)
+        {
+            // Right shoulder firing OUTWARD to the right (+X direction)
+            XMMATRIX rightShoulderMat = XMMatrixRotationY(-XM_PIDIV2) * XMMatrixTranslation(0.55f, 2.45f, -0.15f) * mechWorld;
+            RenderJetPlume(rightShoulderMat, shoulderRightLen, sRad, outerColor, coreColor, view, proj);
         }
 
-        // 3. Foot Verniers (Pointing downwards -Y: rotated 90 degrees around X)
-        if (footLen > 0.05f)
+        // 3. Leg Thrusters: Calf Boosters, Knee Front Brakes, and Foot Downward Verniers
+        bool hasCustomLegThrusters = false;
+        if (frames)
         {
-            XMMATRIX leftFootMat  = XMMatrixRotationX(XM_PIDIV2) * XMMatrixTranslation(-0.35f, 0.05f, 0.10f) * mechWorld;
-            XMMATRIX rightFootMat = XMMatrixRotationX(XM_PIDIV2) * XMMatrixTranslation( 0.35f, 0.05f, 0.10f) * mechWorld;
+            const auto& legPart = frames->GetSlot(FrameSlot::Legs);
+            if (legPart.IsValid() && !legPart.data.thrusters.empty())
+            {
+                hasCustomLegThrusters = true;
+                for (const auto& th : legPart.data.thrusters)
+                {
+                    float len = 0.0f;
+                    float rad = 0.0f;
+
+                    if (th.isVernier)
+                    {
+                        // Foot sole lift vernier: ONLY fires during vertical ascend/jump
+                        len = footLen * th.lengthScale;
+                        rad = footRad * th.radiusScale;
+                    }
+                    else if (th.isBrake)
+                    {
+                        // Knee front brake vernier: fires during AB stop or backward brake
+                        len = brakeLen * th.lengthScale;
+                        rad = brakeRad * th.radiusScale;
+                    }
+                    else
+                    {
+                        // Calf dash thruster: fires during QB, AB, or high-speed sprint
+                        len = calfLen * th.lengthScale;
+                        rad = calfRad * th.radiusScale;
+                    }
+
+                    if (len > 0.05f)
+                    {
+                        XMMATRIX rotM = XMMatrixRotationRollPitchYaw(th.rotation.x, th.rotation.y, th.rotation.z);
+                        XMMATRIX transM = XMMatrixTranslation(th.offset.x, th.offset.y, th.offset.z);
+                        XMMATRIX nozzleMat = rotM * transM * mechWorld;
+                        RenderJetPlume(nozzleMat, len, rad, outerColor, coreColor, view, proj);
+                    }
+                }
+            }
+        }
+
+        // Fallback default foot verniers (firing DOWN -Y only when ascending)
+        if (!hasCustomLegThrusters && footLen > 0.05f)
+        {
+            XMMATRIX leftFootMat  = XMMatrixRotationX(-XM_PIDIV2) * XMMatrixTranslation(-0.35f, 0.05f, 0.10f) * mechWorld;
+            XMMATRIX rightFootMat = XMMatrixRotationX(-XM_PIDIV2) * XMMatrixTranslation( 0.35f, 0.05f, 0.10f) * mechWorld;
             RenderJetPlume(leftFootMat,  footLen, footRad, outerColor, coreColor, view, proj);
             RenderJetPlume(rightFootMat, footLen, footRad, outerColor, coreColor, view, proj);
         }
@@ -2980,22 +3135,13 @@ namespace Overdrive
             RenderJetPlume(rightMainMat, mainLen, mainRad, outerColor, coreColor, view, proj);
         }
 
-        // 2. Shoulder Side Boosters
-        if (shoulderLen > 0.05f)
+        // 2. Foot Verniers (Firing DOWNWARD -Y on QB/AB)
+        if (footLen > 0.05f && (isQB || isAB || isKick))
         {
-            XMMATRIX leftShoulderMat  = XMMatrixRotationY( 0.10f) * XMMatrixTranslation(-0.78f, 1.85f, -0.42f) * mechWorld;
-            XMMATRIX rightShoulderMat = XMMatrixRotationY(-0.10f) * XMMatrixTranslation( 0.78f, 1.85f, -0.42f) * mechWorld;
-            RenderJetPlume(leftShoulderMat,  shoulderLen, shoulderRad, outerColor, coreColor, view, proj);
-            RenderJetPlume(rightShoulderMat, shoulderLen, shoulderRad, outerColor, coreColor, view, proj);
-        }
-
-        // 3. Foot Verniers
-        if (footLen > 0.05f)
-        {
-            XMMATRIX leftFootMat  = XMMatrixRotationX(XM_PIDIV2) * XMMatrixTranslation(-0.35f, 0.05f, 0.10f) * mechWorld;
-            XMMATRIX rightFootMat = XMMatrixRotationX(XM_PIDIV2) * XMMatrixTranslation( 0.35f, 0.05f, 0.10f) * mechWorld;
-            RenderJetPlume(leftFootMat,  footLen, footRad, outerColor, coreColor, view, proj);
-            RenderJetPlume(rightFootMat, footLen, footRad, outerColor, coreColor, view, proj);
+            XMMATRIX leftFootMat  = XMMatrixRotationX(-XM_PIDIV2) * XMMatrixTranslation(-0.35f, 0.05f, 0.10f) * mechWorld;
+            XMMATRIX rightFootMat = XMMatrixRotationX(-XM_PIDIV2) * XMMatrixTranslation( 0.35f, 0.05f, 0.10f) * mechWorld;
+            RenderJetPlume(leftFootMat,  footLen * 0.40f, footRad * 0.35f, outerColor, coreColor, view, proj);
+            RenderJetPlume(rightFootMat, footLen * 0.40f, footRad * 0.35f, outerColor, coreColor, view, proj);
         }
 
         // Restore normal Opaque Blend and Standard Depth State
@@ -3043,10 +3189,10 @@ namespace Overdrive
             lWp.data.type = WeaponType::BeamRifle;
             lbWp.data.type = WeaponType::MissilePod;
 
-            XMMATRIX raMat = XMMatrixTranslation(0.95f, 1.0f, 0.40f) * world;
+            XMMATRIX raMat = XMMatrixTranslation(0.80f, 1.34f, 0.25f) * world;
             RenderMechWeapon(rWp, raMat, view, proj);
 
-            XMMATRIX laMat = XMMatrixTranslation(-0.95f, 1.0f, 0.40f) * world;
+            XMMATRIX laMat = XMMatrixTranslation(-0.80f, 1.34f, 0.25f) * world;
             RenderMechWeapon(lWp, laMat, view, proj);
 
             XMMATRIX lbMat = XMMatrixRotationRollPitchYaw(0.0f, 0.0f, 0.0f) * XMMatrixTranslation(-0.80f, 2.30f, -0.30f) * world;
@@ -3136,20 +3282,13 @@ namespace Overdrive
             RenderJetPlume(rightMainMat, mainLen, mainRad, outerColor, coreColor, view, proj);
         }
 
-        if (shoulderLen > 0.05f)
+        // Foot Verniers (Firing DOWNWARD -Y on QB/AB)
+        if (footLen > 0.05f && (isQB || isAB || isKick))
         {
-            XMMATRIX leftShoulderMat  = XMMatrixRotationY( 0.10f) * XMMatrixTranslation(-0.78f, 1.85f, -0.42f) * botWorld;
-            XMMATRIX rightShoulderMat = XMMatrixRotationY(-0.10f) * XMMatrixTranslation( 0.78f, 1.85f, -0.42f) * botWorld;
-            RenderJetPlume(leftShoulderMat,  shoulderLen, shoulderRad, outerColor, coreColor, view, proj);
-            RenderJetPlume(rightShoulderMat, shoulderLen, shoulderRad, outerColor, coreColor, view, proj);
-        }
-
-        if (footLen > 0.05f)
-        {
-            XMMATRIX leftFootMat  = XMMatrixRotationX(XM_PIDIV2) * XMMatrixTranslation(-0.35f, 0.05f, 0.10f) * botWorld;
-            XMMATRIX rightFootMat = XMMatrixRotationX(XM_PIDIV2) * XMMatrixTranslation( 0.35f, 0.05f, 0.10f) * botWorld;
-            RenderJetPlume(leftFootMat,  footLen, footRad, outerColor, coreColor, view, proj);
-            RenderJetPlume(rightFootMat, footLen, footRad, outerColor, coreColor, view, proj);
+            XMMATRIX leftFootMat  = XMMatrixRotationX(-XM_PIDIV2) * XMMatrixTranslation(-0.35f, 0.05f, 0.10f) * botWorld;
+            XMMATRIX rightFootMat = XMMatrixRotationX(-XM_PIDIV2) * XMMatrixTranslation( 0.35f, 0.05f, 0.10f) * botWorld;
+            RenderJetPlume(leftFootMat,  footLen * 0.40f, footRad * 0.35f, outerColor, coreColor, view, proj);
+            RenderJetPlume(rightFootMat, footLen * 0.40f, footRad * 0.35f, outerColor, coreColor, view, proj);
         }
 
         m_context->OMSetBlendState(nullptr, nullptr, 0xFFFFFFFF);
@@ -3376,6 +3515,30 @@ namespace Overdrive
                 float abSp = abW * 0.35f;
                 float totalAbW = static_cast<float>(abGuide.length()) * (abW + abSp);
                 AddStringLines(abGuide, -totalAbW * 0.5f, -0.68f, abW, abH, abSp, XMFLOAT4(1.0f, 0.75f, 0.20f, 0.95f), dynRetVerts);
+            }
+
+            // Critical Destroyed & Respawn Countdown Banner
+            if (mech.IsDestroyed())
+            {
+                static float s_destrBlink = 0.0f;
+                s_destrBlink += 0.016f;
+                float destrAlpha = (std::sin(s_destrBlink * 16.0f) > 0.0f) ? 1.0f : 0.40f;
+
+                std::string destrText = "! CRITICAL: MECH DESTROYED !";
+                float dH = 0.032f;
+                float dW = dH * invAspect * 0.75f;
+                float dSp = dW * 0.35f;
+                float totalDW = static_cast<float>(destrText.length()) * (dW + dSp);
+                AddStringLines(destrText, -totalDW * 0.5f, 0.06f, dW, dH, dSp, XMFLOAT4(1.0f, 0.15f, 0.12f, destrAlpha), dynRetVerts);
+
+                char buf[64];
+                snprintf(buf, sizeof(buf), "RESPAWNING IN %.1fS...", std::max(0.0f, mech.GetRespawnTimer()));
+                std::string respawnText = buf;
+                float rH = 0.022f;
+                float rW = rH * invAspect * 0.72f;
+                float rSp = rW * 0.35f;
+                float totalRW = static_cast<float>(respawnText.length()) * (rW + rSp);
+                AddStringLines(respawnText, -totalRW * 0.5f, -0.01f, rW, rH, rSp, XMFLOAT4(1.0f, 0.78f, 0.22f, 0.95f), dynRetVerts);
             }
         }
 
@@ -4254,6 +4417,30 @@ namespace Overdrive
             AddStringLines(abGuide, -totalW * 0.5f, -0.22f, tw, th, sp, XMFLOAT4(1.0f, 0.75f, 0.20f, 0.95f), dynRetVerts);
         }
 
+        // Critical Destroyed & Respawn Countdown Banner in VR Canopy HUD
+        if (mech.IsDestroyed())
+        {
+            static float s_vrDestrBlink = 0.0f;
+            s_vrDestrBlink += 0.016f;
+            float destrAlpha = (std::sin(s_vrDestrBlink * 16.0f) > 0.0f) ? 1.0f : 0.40f;
+
+            std::string destrText = "! CRITICAL: MECH DESTROYED !";
+            float tw = 0.009f * invAspect;
+            float th = 0.018f;
+            float sp = 0.0035f * invAspect;
+            float totalW = static_cast<float>(destrText.length()) * (tw + sp);
+            AddStringLines(destrText, -totalW * 0.5f, 0.06f, tw, th, sp, XMFLOAT4(1.0f, 0.15f, 0.12f, destrAlpha), dynRetVerts);
+
+            char buf[64];
+            snprintf(buf, sizeof(buf), "RESPAWNING IN %.1fS...", std::max(0.0f, mech.GetRespawnTimer()));
+            std::string respawnText = buf;
+            float rtw = 0.0065f * invAspect;
+            float rth = 0.013f;
+            float rsp = 0.0028f * invAspect;
+            float totalRW = static_cast<float>(respawnText.length()) * (rtw + rsp);
+            AddStringLines(respawnText, -totalRW * 0.5f, 0.00f, rtw, rth, rsp, XMFLOAT4(1.0f, 0.78f, 0.22f, 0.95f), dynRetVerts);
+        }
+
         // Damage Direction Indicators in VR Canopy HUD
         const auto& dmgInds = mech.GetDamageIndicators();
         for (const auto& ind : dmgInds)
@@ -4820,7 +5007,8 @@ namespace Overdrive
         const InternalSystem& internal,
         AssembleTab currentTab,
         int selectedSlotIndex,
-        float animTime
+        float animTime,
+        bool previewThrusters
     )
     {
         float aspect = static_cast<float>(m_width) / static_cast<float>(m_height > 0 ? m_height : 1);
@@ -4842,7 +5030,7 @@ namespace Overdrive
         }
         m_gridFloor.RenderFloorOnly(m_context.Get());
         // Render mech with the actual weapons and frame currently equipped!
-        RenderMech(mech, weapons, &frames, view, proj, false);
+        RenderMech(mech, weapons, &frames, view, proj, false, previewThrusters);
 
         // 2. Render 2D Cyber Assemble UI Overlay
         m_context->OMSetDepthStencilState(m_hudDepthDisabledState.Get(), 0);
@@ -5273,40 +5461,35 @@ namespace Overdrive
             sLineY -= sLineStep;
         };
 
-        const auto& curBst = internal.GetCurrentBooster();
-        const auto& curGen = internal.GetCurrentGenerator();
-        float totalWeight = frames.GetTotalWeight() + internal.GetTotalInternalWeight();
-        float weightRatio = totalWeight / 8500.0f;
-        float mobilityScale = std::clamp(1.20f - 0.20f * weightRatio, 0.75f, 1.25f);
-        float totalEn = curGen.energyCapacity + frames.GetSlot(FrameSlot::Core).data.energyCapacity;
+        auto specs = internal.ComputeCombinedSpecs(frames);
 
-        drawSummaryParam("TOTAL ARMOR (AP)", std::to_string(static_cast<int>(frames.GetTotalAp())), green);
-        drawSummaryParam("TOTAL ACS STABILITY", std::to_string(static_cast<int>(frames.GetTotalMaxAcs())), amber);
-        drawSummaryParam("TOTAL WEIGHT", std::to_string(static_cast<int>(totalWeight)) + " KG", white);
-        drawSummaryParam("MAX ENERGY (EN)", std::to_string(static_cast<int>(totalEn)), cyan);
-        drawSummaryParam("CRUISE BOOST SPEED", std::to_string(static_cast<int>(curBst.thrustSpeed * mobilityScale)) + " M/S", white);
-        drawSummaryParam("QUICK BOOST THRUST", std::to_string(static_cast<int>(curBst.qbThrust * mobilityScale)) + " M/S", amber);
-        drawSummaryParam("QB EN DRAIN", std::to_string(static_cast<int>(curBst.qbEnergyCost)) + " EN", orange);
-        drawSummaryParam("EN RECHARGE RATE", std::to_string(static_cast<int>(curGen.rechargeRate)) + " EN/S", green);
+        drawSummaryParam("TOTAL ARMOR (AP)", std::to_string(static_cast<int>(specs.totalAp)), green);
+        drawSummaryParam("TOTAL ACS STABILITY", std::to_string(static_cast<int>(specs.totalMaxAcs)), amber);
+        drawSummaryParam("TOTAL WEIGHT", std::to_string(static_cast<int>(specs.totalWeight)) + " KG", white);
+        drawSummaryParam("MAX ENERGY (EN)", std::to_string(static_cast<int>(specs.maxEnergy)), cyan);
+        drawSummaryParam("CRUISE BOOST SPEED", std::to_string(static_cast<int>(specs.boostSpeed)) + " M/S", white);
+        drawSummaryParam("QUICK BOOST THRUST", std::to_string(static_cast<int>(specs.qbSpeed)) + " M/S", amber);
+        drawSummaryParam("QB EN DRAIN", std::to_string(static_cast<int>(specs.qbEnergyCost)) + " EN", orange);
+        drawSummaryParam("EN RECHARGE RATE", std::to_string(static_cast<int>(specs.rechargeRate)) + " EN/S", green);
 
         // (D) Bottom Navigation Bar
         float bBoxL = -0.92f, bBoxR = 0.92f;
         float bBoxT = -0.74f, bBoxB = -0.88f;
         addRect(bBoxL, bBoxT, bBoxR, bBoxB, dimCyan);
 
-        std::string navGuide = "[Q]/[E]: TAB   [W]/[S]: SLOT   [A]/[D]: CYCLE   [ENTER]: SORTIE   [ESC]: MENU";
-        float gCharH = 0.019f;
+        std::string navGuide = "[DRAG]: ROTATE   [WHEEL]: ZOOM   [T]: THRUSTER ON/OFF   [Q]/[E]: TAB   [W]/[S]: SLOT   [A]/[D]: CYCLE   [ENTER]: SORTIE";
+        float gCharH = 0.018f;
         float gCharW = gCharH * invAspect * 0.70f;
-        float gSp = gCharW * 0.32f;
-        float gTotalW = navGuide.length() * (gCharW + gSp);
+        float gSp = gCharW * 0.30f;
         AddStringLines(navGuide, -0.88f, -0.825f, gCharW, gCharH, gSp, cyan, uiVerts);
 
-        std::string saveStatus = "[AUTO-SAVED: loadout.ini]";
-        float asCharH = 0.017f;
-        float asCharW = asCharH * invAspect * 0.70f;
-        float asSp = asCharW * 0.30f;
-        float asTotalW = saveStatus.length() * (asCharW + asSp);
-        AddStringLines(saveStatus, 0.88f - asTotalW, -0.825f, asCharW, asCharH, asSp, green, uiVerts);
+        std::string thrusterBadge = previewThrusters ? "[BOOST: ON]" : "[BOOST: OFF]";
+        XMFLOAT4 thrusterBadgeCol = previewThrusters ? amber : dimCyan;
+        float tbCharH = 0.018f;
+        float tbCharW = tbCharH * invAspect * 0.70f;
+        float tbSp = tbCharW * 0.30f;
+        float tbTotalW = thrusterBadge.length() * (tbCharW + tbSp);
+        AddStringLines(thrusterBadge, 0.88f - tbTotalW, -0.825f, tbCharW, tbCharH, tbSp, thrusterBadgeCol, uiVerts);
 
         // Upload and draw UI
         if (!uiVerts.empty())

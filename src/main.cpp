@@ -97,8 +97,9 @@ int main(int argc, char* argv[])
         return -1;
     }
 
-    // Relative mouse mode for FPS/TPS mouselook
-    SDL_SetWindowRelativeMouseMode(window, true);
+    // Start with normal cursor mode for Main Menu / Assemble
+    SDL_SetWindowRelativeMouseMode(window, false);
+    SDL_ShowCursor();
 
     SDL_PropertiesID props = SDL_GetWindowProperties(window);
     HWND hwnd = static_cast<HWND>(SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
@@ -243,8 +244,15 @@ int main(int argc, char* argv[])
 
     Overdrive::AssembleTab assembleCurrentTab = Overdrive::AssembleTab::Weapons;
     int assembleSlotIndex = 0;
-    float assembleCamAngle = 0.45f;
+    float assembleCamYaw = 0.0f;          // Facing front of mech
+    float assembleCamPitch = 0.08f;       // Slight downward angle
+    float assembleCamDistance = 6.2f;     // Camera distance from mech
+    float assembleTargetY = 1.35f;        // Mech center height (chest/waist)
     float assembleAnimTime = 0.0f;
+    bool assembleMouseDragging = false;
+    float assembleLastMouseX = 0.0f;
+    float assembleLastMouseY = 0.0f;
+    bool assembleThrusterPreview = false;
 
     Overdrive::NetworkManager network;
     network.Initialize();
@@ -364,7 +372,7 @@ int main(int argc, char* argv[])
             gameState = GameState::Assemble;
             assembleCurrentTab = Overdrive::AssembleTab::Weapons;
             assembleSlotIndex = 0;
-            mech.Respawn({ 0.0f, 1.2f, 0.0f }, 0.0f);
+            mech.Respawn({ 0.0f, -0.20f, 0.0f }, 0.0f);
             audioManager.PlayMenuConfirm();
         }
     );
@@ -403,8 +411,28 @@ int main(int argc, char* argv[])
         }
     );
 
+    GameState lastCursorGameState = GameState::MainMenu;
+    bool initialCursorSet = false;
+
     while (running)
     {
+        // Automatically synchronize mouse cursor mode and visibility
+        if (!initialCursorSet || gameState != lastCursorGameState)
+        {
+            if (gameState == GameState::Playing)
+            {
+                SDL_SetWindowRelativeMouseMode(window, true);
+                SDL_HideCursor();
+            }
+            else
+            {
+                SDL_SetWindowRelativeMouseMode(window, false);
+                SDL_ShowCursor();
+            }
+            lastCursorGameState = gameState;
+            initialCursorSet = true;
+        }
+
         Overdrive::MechInputState input;
         bool fireRightRequested = false;
         bool fireLeftRequested  = false;
@@ -599,6 +627,11 @@ int main(int argc, char* argv[])
                             mech.Respawn({ 0.0f, 2.0f, -20.0f }, 0.0f);
                         }
                     }
+                    else if (event.key.scancode == SDL_SCANCODE_T)
+                    {
+                        assembleThrusterPreview = !assembleThrusterPreview;
+                        audioManager.PlayMenuMove();
+                    }
                     else if (event.key.scancode == SDL_SCANCODE_ESCAPE)
                     {
                         Overdrive::LoadoutManager::SaveLoadout("loadout.ini", weapons, frameSystem, internalSystem);
@@ -623,7 +656,7 @@ int main(int argc, char* argv[])
                         gameState = GameState::Assemble;
                         assembleCurrentTab = Overdrive::AssembleTab::Weapons;
                         assembleSlotIndex = 0;
-                        mech.Respawn({ 0.0f, 1.2f, 0.0f }, 0.0f);
+                        mech.Respawn({ 0.0f, -0.20f, 0.0f }, 0.0f);
                         audioManager.PlayMenuConfirm();
                     }
                     else if (event.key.scancode == SDL_SCANCODE_C && network.IsHost())
@@ -639,27 +672,27 @@ int main(int argc, char* argv[])
                                   << (camera.GetMode() == Overdrive::CameraMode::FPV ? "FPV (Cockpit)" : "TPS (Chase)")
                                   << std::endl;
                     }
-                    else if (event.key.scancode == SDL_SCANCODE_R)
+                    else if (event.key.scancode == SDL_SCANCODE_R && !mech.IsDestroyed())
                     {
                         weapons.ReloadBoth(&audioManager);
                     }
-                    else if (event.key.scancode == SDL_SCANCODE_Q)
+                    else if (event.key.scancode == SDL_SCANCODE_Q && !mech.IsDestroyed())
                     {
                         fireLeftShoulderRequested = true;
                     }
-                    else if (event.key.scancode == SDL_SCANCODE_E)
+                    else if (event.key.scancode == SDL_SCANCODE_E && !mech.IsDestroyed())
                     {
                         fireRightShoulderRequested = true;
                     }
-                    else if (event.key.scancode == SDL_SCANCODE_TAB)
+                    else if (event.key.scancode == SDL_SCANCODE_TAB && !mech.IsDestroyed())
                     {
                         input.boostToggle = true;
                     }
-                    else if (event.key.scancode == SDL_SCANCODE_LSHIFT || event.key.scancode == SDL_SCANCODE_RSHIFT)
+                    else if ((event.key.scancode == SDL_SCANCODE_LSHIFT || event.key.scancode == SDL_SCANCODE_RSHIFT) && !mech.IsDestroyed())
                     {
                         input.quickBoost = true;
                     }
-                    else if (event.key.scancode == SDL_SCANCODE_LCTRL || event.key.scancode == SDL_SCANCODE_RCTRL)
+                    else if ((event.key.scancode == SDL_SCANCODE_LCTRL || event.key.scancode == SDL_SCANCODE_RCTRL) && !mech.IsDestroyed())
                     {
                         input.assaultBoost = true;
                     }
@@ -686,7 +719,16 @@ int main(int argc, char* argv[])
             }
             else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
             {
-                if (gameState == GameState::Playing)
+                if (gameState == GameState::Assemble)
+                {
+                    if (event.button.button == SDL_BUTTON_LEFT || event.button.button == SDL_BUTTON_RIGHT)
+                    {
+                        assembleMouseDragging = true;
+                        assembleLastMouseX = event.button.x;
+                        assembleLastMouseY = event.button.y;
+                    }
+                }
+                else if (gameState == GameState::Playing)
                 {
                     if (event.button.button == SDL_BUTTON_RIGHT)
                     {
@@ -700,6 +742,13 @@ int main(int argc, char* argv[])
                     {
                         targetLock.ToggleHardLock();
                     }
+                }
+            }
+            else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP)
+            {
+                if (gameState == GameState::Assemble)
+                {
+                    assembleMouseDragging = false;
                 }
             }
             else if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
@@ -858,6 +907,11 @@ int main(int argc, char* argv[])
                         gameState = GameState::MainMenu;
                         mech.Respawn({ 0.0f, 1.2f, 0.0f }, 0.0f);
                     }
+                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_NORTH || event.gbutton.button == SDL_GAMEPAD_BUTTON_WEST) // Y or X
+                    {
+                        assembleThrusterPreview = !assembleThrusterPreview;
+                        audioManager.PlayMenuMove();
+                    }
                 }
                 else // GameState::Playing
                 {
@@ -883,7 +937,7 @@ int main(int argc, char* argv[])
                         mech.Respawn({ 0.0f, 1.2f, 0.0f }, 0.0f);
                         audioManager.PlayMenuMove();
                     }
-                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_DPAD_DOWN)
+                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_DPAD_DOWN && !mech.IsDestroyed())
                     {
                         weapons.ReloadBoth(&audioManager);
                     }
@@ -892,11 +946,11 @@ int main(int argc, char* argv[])
                         uint8_t nextMode = (static_cast<uint8_t>(currentArenaMode) + 1) % 3;
                         setArenaMode(static_cast<ArenaMode>(nextMode), true);
                     }
-                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER)
+                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER && !mech.IsDestroyed())
                     {
                         fireLeftShoulderRequested = true;
                     }
-                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)
+                    else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER && !mech.IsDestroyed())
                     {
                         fireRightShoulderRequested = true;
                     }
@@ -904,11 +958,27 @@ int main(int argc, char* argv[])
             }
             else if (event.type == SDL_EVENT_MOUSE_MOTION)
             {
-                if (gameState == GameState::Playing)
+                if (gameState == GameState::Assemble && assembleMouseDragging)
+                {
+                    float dx = static_cast<float>(event.motion.x - assembleLastMouseX);
+                    float dy = static_cast<float>(event.motion.y - assembleLastMouseY);
+                    assembleLastMouseX = static_cast<float>(event.motion.x);
+                    assembleLastMouseY = static_cast<float>(event.motion.y);
+                    assembleCamYaw += dx * 0.007f;
+                    assembleCamPitch = std::clamp(assembleCamPitch - dy * 0.006f, -0.45f, 0.75f);
+                }
+                else if (gameState == GameState::Playing)
                 {
                     const float mouseSensitivity = 0.0025f;
                     input.yawDelta   += event.motion.xrel * mouseSensitivity;
                     input.pitchDelta += event.motion.yrel * mouseSensitivity;
+                }
+            }
+            else if (event.type == SDL_EVENT_MOUSE_WHEEL)
+            {
+                if (gameState == GameState::Assemble)
+                {
+                    assembleCamDistance = std::clamp(assembleCamDistance - event.wheel.y * 0.45f, 2.2f, 10.0f);
                 }
             }
             else if (event.type == SDL_EVENT_GAMEPAD_ADDED)
@@ -1023,12 +1093,22 @@ int main(int argc, char* argv[])
         else if (gameState == GameState::Assemble)
         {
             assembleAnimTime += deltaTime;
-            assembleCamAngle += deltaTime * 0.15f;
-            float camDist = 5.6f;
-            float camX = std::sin(assembleCamAngle) * camDist;
-            float camZ = -std::cos(assembleCamAngle) * camDist;
-            float camY = 1.9f;
-            camera.SetCustomView({ camX, camY, camZ }, { 0.0f, 1.3f, 0.0f });
+
+            // Gamepad right-stick orbit camera support in Assemble mode
+            if (gamepad)
+            {
+                Sint16 rx = SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHTX);
+                Sint16 ry = SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHTY);
+                if (std::abs(rx) > 4000) assembleCamYaw += (rx / 32767.0f) * deltaTime * 2.2f;
+                if (std::abs(ry) > 4000) assembleCamPitch = std::clamp(assembleCamPitch - (ry / 32767.0f) * deltaTime * 1.8f, -0.45f, 0.75f);
+            }
+
+            // Interactive Orbit Camera around mech (no automatic spinning)
+            float cosPitch = std::cos(assembleCamPitch);
+            float camX = std::sin(assembleCamYaw) * cosPitch * assembleCamDistance;
+            float camY = assembleTargetY + std::sin(assembleCamPitch) * assembleCamDistance;
+            float camZ = -std::cos(assembleCamYaw) * cosPitch * assembleCamDistance;
+            camera.SetCustomView({ camX, camY, camZ }, { 0.0f, assembleTargetY, 0.0f });
 
             if (vrActive && vrManager->HasValidTracking())
             {
@@ -1045,7 +1125,7 @@ int main(int argc, char* argv[])
             }
 
             renderer->BeginFrame();
-            renderer->RenderAssembleMenu(camera, mech, weapons, frameSystem, internalSystem, assembleCurrentTab, assembleSlotIndex, assembleAnimTime);
+            renderer->RenderAssembleMenu(camera, mech, weapons, frameSystem, internalSystem, assembleCurrentTab, assembleSlotIndex, assembleAnimTime, assembleThrusterPreview);
             renderer->EndFrame(!vrActive);
         }
         else // GameState::Playing
@@ -1091,6 +1171,21 @@ int main(int argc, char* argv[])
                 if (rt > 0.3f) fireRightRequested = true;
             }
 
+            // If local mech is destroyed, disable all shooting requests and active inputs
+            if (mech.IsDestroyed())
+            {
+                fireRightRequested = false;
+                fireLeftRequested = false;
+                fireRightShoulderRequested = false;
+                fireLeftShoulderRequested = false;
+                input.moveForward = 0.0f;
+                input.moveRight = 0.0f;
+                input.jumpHold = false;
+                input.boostToggle = false;
+                input.quickBoost = false;
+                input.assaultBoost = false;
+            }
+
             // 5. Update Physics Simulation & Mech
             physics->Update(deltaTime);
             mech.Update(deltaTime, input, physics.get(), &audioManager);
@@ -1099,13 +1194,7 @@ int main(int argc, char* argv[])
             // 5.5 Auto-respawn local mech if destroyed
             if (mech.IsDestroyed() && mech.GetRespawnTimer() <= 0.0f)
             {
-                uint8_t mySlot = network.GetLocalPlayerId();
-                XMFLOAT3 spawnPos = { 0.0f, 2.0f, -40.0f };
-                float spawnYaw = 0.0f;
-                if (mySlot == 1) { spawnPos = { 0.0f, 2.0f, 40.0f }; spawnYaw = 3.14159265f; }
-                else if (mySlot == 2) { spawnPos = { 40.0f, 2.0f, 0.0f }; spawnYaw = -1.5707963f; }
-                else if (mySlot == 3) { spawnPos = { -40.0f, 2.0f, 0.0f }; spawnYaw = 1.5707963f; }
-                mech.Respawn(spawnPos, spawnYaw);
+                mech.Respawn();
             }
 
             // 5.6 Update Network Manager (Send 60Hz local state, receive remote packets, update RemoteMechs)
@@ -1188,9 +1277,11 @@ int main(int argc, char* argv[])
             float newAimPitch = curAimPitch + (targetAimPitch - curAimPitch) * std::min(1.0f, deltaTime * 12.0f);
             mech.SetAimPitch(newAimPitch);
 
-            if (fireRightRequested)
+            if (!mech.IsDestroyed())
             {
-                float kick = weapons.GetSlot(Overdrive::WeaponSlot::RightArm).data.recoilKick;
+                if (fireRightRequested)
+                {
+                    float kick = weapons.GetSlot(Overdrive::WeaponSlot::RightArm).data.recoilKick;
                 if (weapons.FireRightArm(mech.GetRightMuzzlePosition(), aimTarget, &audioManager, lockPosPtr))
                 {
                     mech.TriggerRecoilRight(kick);
@@ -1324,6 +1415,7 @@ int main(int argc, char* argv[])
                     }
                 }
             }
+            } // End of if (!mech.IsDestroyed())
 
             // 9. Update Weapons, Projectiles & Targets (Raycasts against remote mechs, dummies, and AI bots)
             weapons.Update(deltaTime, physics.get(), curTargets, &audioManager, &network.GetRemoteMechs(), &network, &mech, curBots);

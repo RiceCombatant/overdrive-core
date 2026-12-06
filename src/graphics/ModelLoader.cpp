@@ -64,7 +64,7 @@ namespace Overdrive
                     [&](fastgltf::math::fvec3 pos, size_t idx) {
                         float x = pos.x();
                         float y = pos.y();
-                        float z = pos.z();
+                        float z = -pos.z(); // Invert Z: glTF right-hand (-Z forward) to DirectX 11 left-hand (+Z forward)
                         vertices[idx].position = XMFLOAT3(x, y, z);
                         vertices[idx].normal   = XMFLOAT3(0.0f, 1.0f, 0.0f);
                         vertices[idx].color    = XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f);
@@ -96,7 +96,7 @@ namespace Overdrive
                         [&](fastgltf::math::fvec3 norm, size_t idx) {
                             if (idx < vertCount)
                             {
-                                vertices[idx].normal = XMFLOAT3(norm.x(), norm.y(), norm.z());
+                                vertices[idx].normal = XMFLOAT3(norm.x(), norm.y(), -norm.z()); // Invert Z for left-handed system
                             }
                         });
                 }
@@ -146,7 +146,7 @@ namespace Overdrive
                     }
                 }
 
-                // 5. Read Indices
+                // 5. Read Indices & Flip winding order for left-handed DirectX clockwise culling
                 std::vector<uint32_t> indices;
                 if (primitive.indicesAccessor.has_value())
                 {
@@ -156,6 +156,11 @@ namespace Overdrive
                         [&](uint32_t ind) {
                             indices.push_back(ind);
                         });
+
+                    for (size_t i = 0; i + 2 < indices.size(); i += 3)
+                    {
+                        std::swap(indices[i + 1], indices[i + 2]);
+                    }
                 }
 
                 // Compute flat normals if model didn't provide normals
