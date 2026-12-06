@@ -42,4 +42,11 @@ loadout.ini
 mech_assembly.blend
 assets/models/blender/
 
+# Local reference videos & root screenshots
+*.mp4
+*.mov
+*.avi
+/*.jpg
+/*.jpeg
+
 
